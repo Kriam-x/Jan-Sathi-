@@ -1,12 +1,12 @@
-import { body, header } from "express-validator";
+import { body } from "express-validator";
 
 export const requestOtpValidator = [
   body("phone")
     .trim()
     .notEmpty()
     .withMessage("Phone number is required")
-    .matches(/^\+?[1-9]\d{7,14}$/)
-    .withMessage("Please enter a valid phone number (E.164 or 10-digit standard format)")
+    .matches(/^\+?[0-9]{10,15}$/)
+    .withMessage("Please enter a valid phone number (10-15 digits, e.g., 9876543210 or +919876543210)")
 ];
 
 export const verifyOtpValidator = [
@@ -19,10 +19,7 @@ export const verifyOtpValidator = [
     .notEmpty()
     .withMessage("OTP is required")
     .isLength({ min: 4, max: 8 })
-    .withMessage("OTP must be between 4 and 8 digits"),
-  header("x-device-id")
-    .notEmpty()
-    .withMessage("x-device-id header is required")
+    .withMessage("OTP must be between 4 and 8 digits")
 ];
 
 export const selectDistrictValidator = [

@@ -1,6 +1,12 @@
 import { body, param } from "express-validator";
 import { VOTE_TYPE_VALUES } from "../constants/index.js";
 
+export const requestVoteOtpValidator = [
+  param("entryId")
+    .isMongoId()
+    .withMessage("Invalid Entry ID format")
+];
+
 export const voteOnEntryValidator = [
   param("entryId")
     .isMongoId()
@@ -10,7 +16,13 @@ export const voteOnEntryValidator = [
     .notEmpty()
     .withMessage("Vote selection is required")
     .isIn(VOTE_TYPE_VALUES)
-    .withMessage(`Vote must be one of: ${VOTE_TYPE_VALUES.join(", ")}`)
+    .withMessage(`Vote must be one of: ${VOTE_TYPE_VALUES.join(", ")}`),
+  body("otp")
+    .trim()
+    .notEmpty()
+    .withMessage("OTP is required to verify your vote")
+    .isLength({ min: 4, max: 8 })
+    .withMessage("OTP must be between 4 and 8 digits")
 ];
 
 export const getMyVoteValidator = [

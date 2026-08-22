@@ -4,7 +4,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateOtp, hashOtp, compareOtp, isOtpExpired } from "../utils/Otp.js";
-import { sendSmsOtp } from "../utils/sms.js";
+import { sendSmsOtp, normalizePhoneNumber } from "../utils/sms.js";
 import { getClientIp, getIpRegion } from "../utils/GeoIp.js";
 
 /**
@@ -13,10 +13,12 @@ import { getClientIp, getIpRegion } from "../utils/GeoIp.js";
  */
 export const requestOtp = asyncHandler(async (req, res) => {
   const { phone } = req.body;
+  const { e164 } = normalizePhoneNumber(phone);
+  const normalizedPhone = e164 || phone;
 
-  let user = await User.findOne({ phone });
+  let user = await User.findOne({ phone: normalizedPhone });
   if (!user) {
-    user = new User({ phone });
+    user = new User({ phone: normalizedPhone });
   }
 
   const plainOtp = generateOtp();
@@ -35,33 +37,37 @@ export const requestOtp = asyncHandler(async (req, res) => {
 
   await user.save();
 
-  await sendSmsOtp(phone, plainOtp);
+  // Send real SMS to user's phone via configured provider (Fast2SMS / Twilio / 2Factor / fallback)
+  const smsResult = await sendSmsOtp(normalizedPhone, plainOtp, "login");
 
   return res.status(200).json(
     new ApiResponse(
       200,
       {
-        phone,
+        phone: normalizedPhone,
         otpExpiresAt,
+        smsProvider: smsResult.provider,
         // In dev mode, return plainOtp for convenience testing
         ...(process.env.NODE_ENV === "development" ? { devOtp: plainOtp } : {})
       },
-      "OTP requested successfully."
+      "OTP dispatched successfully to your phone number."
     )
   );
 });
 
 /**
- * @desc Verify OTP & bind deviceId, returns JWT token
+ * @desc Verify OTP & log user in, returns JWT token
  * @route POST /api/v1/auth/verify-otp
  */
 export const verifyOtp = asyncHandler(async (req, res) => {
   const { phone, otp } = req.body;
+  const { e164 } = normalizePhoneNumber(phone);
+  const normalizedPhone = e164 || phone;
   const deviceId = req.deviceId || req.header("x-device-id");
 
-  const user = await User.findOne({ phone });
+  const user = await User.findOne({ phone: normalizedPhone });
   if (!user || !user.otpHash) {
-    throw new ApiError(400, "No OTP request found for this phone number.");
+    throw new ApiError(400, "No active OTP request found for this phone number. Please request a new OTP.");
   }
 
   if (isOtpExpired(user.otpExpiresAt)) {
@@ -73,16 +79,21 @@ export const verifyOtp = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid OTP. Please check the code and try again.");
   }
 
+  // Update login and verification state
+  user.isLoggedIn = true;
   user.isVerified = true;
   user.otpHash = null;
   user.otpExpiresAt = null;
-  user.deviceId = deviceId;
+  if (deviceId) {
+    user.deviceId = deviceId;
+  }
 
   await user.save();
 
   const token = user.generateAccessToken();
-
-  const populatedUser = await User.findById(user._id).populate("district").select("-otpHash");
+  const populatedUser = await User.findById(user._id)
+    .populate("district")
+    .select("-otpHash -voteOtpHash");
 
   return res.status(200).json(
     new ApiResponse(
@@ -91,8 +102,24 @@ export const verifyOtp = asyncHandler(async (req, res) => {
         user: populatedUser,
         token
       },
-      "OTP verified successfully."
+      "OTP verified successfully. Logged in."
     )
+  );
+});
+
+/**
+ * @desc Logout user (sets isLoggedIn = false)
+ * @route POST /api/v1/auth/logout
+ */
+export const logout = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (user) {
+    user.isLoggedIn = false;
+    await user.save();
+  }
+
+  return res.status(200).json(
+    new ApiResponse(200, {}, "Logged out successfully.")
   );
 });
 
@@ -112,7 +139,9 @@ export const selectDistrict = asyncHandler(async (req, res) => {
   user.district = district._id;
   await user.save();
 
-  const updatedUser = await User.findById(user._id).populate("district").select("-otpHash");
+  const updatedUser = await User.findById(user._id)
+    .populate("district")
+    .select("-otpHash -voteOtpHash");
 
   return res.status(200).json(
     new ApiResponse(200, { user: updatedUser }, "District set successfully.")
@@ -124,6 +153,11 @@ export const selectDistrict = asyncHandler(async (req, res) => {
  * @route GET /api/v1/auth/me
  */
 export const getMe = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id).populate("district").select("-otpHash");
-  return res.status(200).json(new ApiResponse(200, { user }, "User profile fetched successfully."));
+  const user = await User.findById(req.user._id)
+    .populate("district")
+    .select("-otpHash -voteOtpHash");
+
+  return res.status(200).json(
+    new ApiResponse(200, { user }, "User profile fetched successfully.")
+  );
 });

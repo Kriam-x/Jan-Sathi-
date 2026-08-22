@@ -25,6 +25,18 @@ const entrySchema = new Schema(
       default: "Infrastructure",
       index: true
     },
+    subCategory: {
+      type: String,
+      trim: true,
+      default: "general",
+      index: true
+    },
+    sourceType: {
+      type: String,
+      trim: true,
+      default: "tender",
+      index: true
+    },
     budgetAmount: {
       type: Number,
       default: 0
@@ -58,7 +70,8 @@ const entrySchema = new Schema(
     },
     datePublished: {
       type: Date,
-      default: Date.now
+      default: Date.now,
+      index: true
     },
     location: {
       type: {

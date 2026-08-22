@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getAvailableFilters,
   getEntries,
   getEntryById,
   createEntry
@@ -14,7 +15,8 @@ import { optionalAuth } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-router.get("/", queryEntryValidator, validate, getEntries);
+router.get("/filters", getAvailableFilters);
+router.get("/", optionalAuth, queryEntryValidator, validate, getEntries);
 router.get("/:id", optionalAuth, getEntryByIdValidator, validate, getEntryById);
 router.post("/", createEntryValidator, validate, createEntry);
 

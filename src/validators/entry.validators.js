@@ -14,6 +14,35 @@ export const queryEntryValidator = [
     .optional()
     .isIn(ENTRY_STATUS_VALUES)
     .withMessage(`status must be one of: ${ENTRY_STATUS_VALUES.join(", ")}`),
+  query("category")
+    .optional()
+    .trim(),
+  query("subCategory")
+    .optional()
+    .trim(),
+  query("sourceType")
+    .optional()
+    .trim(),
+  query("startDate")
+    .optional()
+    .isISO8601()
+    .withMessage("startDate must be a valid ISO Date or YYYY-MM-DD format"),
+  query("endDate")
+    .optional()
+    .isISO8601()
+    .withMessage("endDate must be a valid ISO Date or YYYY-MM-DD format"),
+  query("timeframe")
+    .optional()
+    .isIn(["today", "this_week", "this_month", "this_year", "past_7_days", "past_30_days", "past_365_days"])
+    .withMessage("Invalid timeframe parameter"),
+  query("sortBy")
+    .optional()
+    .isIn(["datePublished", "createdAt", "budgetAmount", "totalVotes", "title"])
+    .withMessage("sortBy must be one of: datePublished, createdAt, budgetAmount, totalVotes, title"),
+  query("sortOrder")
+    .optional()
+    .isIn(["desc", "asc", "-1", "1"])
+    .withMessage("sortOrder must be desc or asc"),
   query("page")
     .optional()
     .isInt({ min: 1 })
@@ -40,6 +69,15 @@ export const createEntryValidator = [
     .withMessage("District ID is required")
     .isMongoId()
     .withMessage("Invalid District ID format"),
+  body("category")
+    .optional()
+    .trim(),
+  body("subCategory")
+    .optional()
+    .trim(),
+  body("sourceType")
+    .optional()
+    .trim(),
   body("budgetAmount")
     .optional()
     .isNumeric()

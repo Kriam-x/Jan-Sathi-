@@ -11,11 +11,24 @@ const userSchema = new Schema(
       trim: true,
       index: true
     },
+    isLoggedIn: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
     otpHash: {
       type: String,
       default: null
     },
     otpExpiresAt: {
+      type: Date,
+      default: null
+    },
+    voteOtpHash: {
+      type: String,
+      default: null
+    },
+    voteOtpExpiresAt: {
       type: Date,
       default: null
     },

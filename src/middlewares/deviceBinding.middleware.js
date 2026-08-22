@@ -3,16 +3,16 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/User.js";
 
 /**
- * Validates x-device-id header during OTP verification.
+ * Validates x-device-id header during OTP verification if provided.
  * Binds deviceId on first login; rejects with 409 Conflict if same deviceId belongs to a different user.
- * Note: Fraud speed-bump heuristic.
+ * If header is omitted, proceeds seamlessly.
  */
 export const validateDeviceBinding = asyncHandler(async (req, res, next) => {
   const deviceId = req.header("x-device-id");
   const { phone } = req.body;
 
   if (!deviceId) {
-    throw new ApiError(400, "Missing x-device-id header.");
+    return next();
   }
 
   if (!phone) {

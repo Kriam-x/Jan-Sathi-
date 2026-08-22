@@ -1,15 +1,123 @@
 import { Entry } from "../models/Entry.js";
 import { Vote } from "../models/Vote.js";
+import { District } from "../models/District.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 /**
- * @desc Get list of entries with filtering, search, and pagination
+ * Helper to compute Date filter boundaries from timeframe preset or custom dates
+ */
+const getDateFilter = (startDate, endDate, timeframe) => {
+  const dateFilter = {};
+  const now = new Date();
+
+  if (timeframe) {
+    let fromDate = new Date();
+    switch (timeframe) {
+      case "today":
+        fromDate.setHours(0, 0, 0, 0);
+        break;
+      case "this_week": {
+        const day = fromDate.getDay();
+        const diff = fromDate.getDate() - day + (day === 0 ? -6 : 1); // Monday
+        fromDate = new Date(fromDate.setDate(diff));
+        fromDate.setHours(0, 0, 0, 0);
+        break;
+      }
+      case "this_month":
+        fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      case "this_year":
+        fromDate = new Date(now.getFullYear(), 0, 1);
+        break;
+      case "past_7_days":
+        fromDate.setDate(now.getDate() - 7);
+        break;
+      case "past_30_days":
+        fromDate.setDate(now.getDate() - 30);
+        break;
+      case "past_365_days":
+        fromDate.setDate(now.getDate() - 365);
+        break;
+    }
+    dateFilter.$gte = fromDate;
+  }
+
+  if (startDate) {
+    dateFilter.$gte = new Date(startDate);
+  }
+
+  if (endDate) {
+    const end = new Date(endDate);
+    // If time is 00:00:00, extend to 23:59:59.999
+    if (end.getHours() === 0 && end.getMinutes() === 0) {
+      end.setHours(23, 59, 59, 999);
+    }
+    dateFilter.$lte = end;
+  }
+
+  return Object.keys(dateFilter).length > 0 ? dateFilter : null;
+};
+
+/**
+ * @desc Get dynamic filter metadata directly from MongoDB data
+ * @route GET /api/v1/entries/filters
+ */
+export const getAvailableFilters = asyncHandler(async (req, res) => {
+  const [categories, subCategories, sourceTypes, claimedStatuses, districts] = await Promise.all([
+    Entry.distinct("category", { status: "published" }),
+    Entry.distinct("subCategory", { status: "published" }),
+    Entry.distinct("sourceType", { status: "published" }),
+    Entry.distinct("claimedStatus", { status: "published" }),
+    District.find({}, "name state code").sort({ name: 1 }).lean()
+  ]);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        categories: categories.filter(Boolean).sort(),
+        subCategories: subCategories.filter(Boolean).sort(),
+        sourceTypes: sourceTypes.filter(Boolean).sort(),
+        claimedStatuses: claimedStatuses.filter(Boolean).sort(),
+        districts,
+        timeframeOptions: [
+          { label: "Today", value: "today" },
+          { label: "This Week", value: "this_week" },
+          { label: "This Month", value: "this_month" },
+          { label: "This Year", value: "this_year" },
+          { label: "Past 7 Days", value: "past_7_days" },
+          { label: "Past 30 Days", value: "past_30_days" },
+          { label: "Past 365 Days", value: "past_365_days" }
+        ]
+      },
+      "Dynamic database filter options fetched successfully."
+    )
+  );
+});
+
+/**
+ * @desc Get list of entries with advanced field/category/subCategory filtering, date range, search, and pagination
  * @route GET /api/v1/entries
  */
 export const getEntries = asyncHandler(async (req, res) => {
-  const { district, claimedStatus, category, search, status = "published", page = 1, limit = 10 } = req.query;
+  const {
+    district,
+    claimedStatus,
+    category,
+    subCategory,
+    sourceType,
+    startDate,
+    endDate,
+    timeframe,
+    search,
+    status = "published",
+    sortBy = "datePublished",
+    sortOrder = "desc",
+    page = 1,
+    limit = 10
+  } = req.query;
 
   const filter = { status };
 
@@ -22,14 +130,34 @@ export const getEntries = asyncHandler(async (req, res) => {
   }
 
   if (category) {
-    filter.category = category;
+    // Case-insensitive regex match or exact match for category/field
+    filter.category = { $regex: new RegExp(`^${category}$`, "i") };
+  }
+
+  if (subCategory) {
+    // Case-insensitive regex match for subCategory
+    filter.subCategory = { $regex: new RegExp(`^${subCategory}$`, "i") };
+  }
+
+  if (sourceType) {
+    filter.sourceType = sourceType;
+  }
+
+  // Handle Date range / timeframe filtering
+  const dateFilter = getDateFilter(startDate, endDate, timeframe);
+  if (dateFilter) {
+    filter.datePublished = dateFilter;
   }
 
   if (search) {
     filter.$or = [
       { title: { $regex: search, $options: "i" } },
       { description: { $regex: search, $options: "i" } },
-      { tenderId: { $regex: search, $options: "i" } }
+      { tenderId: { $regex: search, $options: "i" } },
+      { officialId: { $regex: search, $options: "i" } },
+      { category: { $regex: search, $options: "i" } },
+      { subCategory: { $regex: search, $options: "i" } },
+      { sourceType: { $regex: search, $options: "i" } }
     ];
   }
 
@@ -37,14 +165,41 @@ export const getEntries = asyncHandler(async (req, res) => {
   const limitNum = parseInt(limit, 10);
   const skip = (pageNum - 1) * limitNum;
 
-  const [entries, totalEntries] = await Promise.all([
+  // Compute sorting map
+  const sortMap = {};
+  const sortDirection = sortOrder === "asc" || sortOrder === "1" ? 1 : -1;
+  const actualSortBy = sortBy === "totalVotes" ? "voteSummary.totalVotes" : sortBy;
+  sortMap[actualSortBy] = sortDirection;
+
+  const [rawEntries, totalEntries] = await Promise.all([
     Entry.find(filter)
       .populate("district", "name state code")
-      .sort({ createdAt: -1 })
+      .sort(sortMap)
       .skip(skip)
-      .limit(limitNum),
+      .limit(limitNum)
+      .lean(),
     Entry.countDocuments(filter)
   ]);
+
+  // If user is authenticated, batch query user's votes for these entries
+  let userVotesMap = {};
+  if (req.user && rawEntries.length > 0) {
+    const entryIds = rawEntries.map((e) => e._id);
+    const votes = await Vote.find({ user: req.user._id, entry: { $in: entryIds } }).lean();
+    votes.forEach((v) => {
+      userVotesMap[v.entry.toString()] = v.vote;
+    });
+  }
+
+  // Map userVote status onto entry items
+  const entries = rawEntries.map((entry) => {
+    const userVoteChoice = userVotesMap[entry._id.toString()] || null;
+    return {
+      ...entry,
+      hasVoted: !!userVoteChoice,
+      userVote: userVoteChoice
+    };
+  });
 
   const totalPages = Math.ceil(totalEntries / limitNum) || 1;
 
@@ -56,7 +211,18 @@ export const getEntries = asyncHandler(async (req, res) => {
         page: pageNum,
         limit: limitNum,
         totalEntries,
-        totalPages
+        totalPages,
+        filtersApplied: {
+          category: category || null,
+          subCategory: subCategory || null,
+          sourceType: sourceType || null,
+          timeframe: timeframe || null,
+          startDate: startDate || null,
+          endDate: endDate || null,
+          district: district || null,
+          claimedStatus: claimedStatus || null,
+          search: search || null
+        }
       },
       "Entries fetched successfully."
     )
@@ -70,22 +236,50 @@ export const getEntries = asyncHandler(async (req, res) => {
 export const getEntryById = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const entry = await Entry.findById(id).populate("district", "name state code");
+  const entry = await Entry.findById(id).populate("district", "name state code").lean();
   if (!entry) {
     throw new ApiError(404, "Entry not found.");
   }
 
   let userVote = null;
+  let canVote = true;
+  let lockReason = null;
+
   if (req.user) {
-    userVote = await Vote.findOne({ user: req.user._id, entry: id });
+    const existingVote = await Vote.findOne({ user: req.user._id, entry: id });
+    if (existingVote) {
+      userVote = existingVote.vote;
+    }
+
+    if (!req.user.district) {
+      canVote = false;
+      lockReason = "You must select a primary district before voting.";
+    } else {
+      const userDistId = (req.user.district._id || req.user.district).toString();
+      const entryDistId = (entry.district._id || entry.district).toString();
+      if (userDistId !== entryDistId) {
+        canVote = false;
+        lockReason = "District Locked: You can only vote on projects within your registered district.";
+      }
+    }
+  } else {
+    canVote = false;
+    lockReason = "Authentication required to cast a vote.";
   }
 
   return res.status(200).json(
     new ApiResponse(
       200,
       {
-        entry,
-        userVote: userVote ? userVote.vote : null
+        entry: {
+          ...entry,
+          hasVoted: !!userVote,
+          userVote
+        },
+        userVote,
+        hasVoted: !!userVote,
+        canVote,
+        lockReason
       },
       "Entry details fetched successfully."
     )
@@ -102,11 +296,14 @@ export const createEntry = asyncHandler(async (req, res) => {
     title,
     description,
     category,
+    subCategory,
+    sourceType,
     budgetAmount,
     claimedStatus,
     sourceUrl,
     tenderId,
     officialId,
+    datePublished,
     location
   } = req.body;
 
@@ -115,11 +312,14 @@ export const createEntry = asyncHandler(async (req, res) => {
     title,
     description: description || "",
     category: category || "Infrastructure",
+    subCategory: subCategory || "general",
+    sourceType: sourceType || "tender",
     budgetAmount: Number(budgetAmount) || 0,
     claimedStatus: claimedStatus || "unknown",
     sourceUrl: sourceUrl || "",
     tenderId: tenderId || "",
     officialId: officialId || "",
+    datePublished: datePublished ? new Date(datePublished) : new Date(),
     location: location || { type: "Point", coordinates: [0, 0] }
   });
 

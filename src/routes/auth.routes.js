@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   requestOtp,
   verifyOtp,
+  logout,
   selectDistrict,
   getMe
 } from "../controllers/auth.controller.js";
@@ -18,6 +19,7 @@ const router = Router();
 
 router.post("/request-otp", requestOtpValidator, validate, requestOtp);
 router.post("/verify-otp", verifyOtpValidator, validateDeviceBinding, validate, verifyOtp);
+router.post("/logout", verifyJWT, logout);
 router.post("/select-district", verifyJWT, selectDistrictValidator, validate, selectDistrict);
 router.get("/me", verifyJWT, getMe);
 
