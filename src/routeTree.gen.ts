@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as AdminScrapeJobsRouteImport } from './routes/admin.scrape-jobs'
+import { Route as AuthPhoneRouteImport } from './routes/auth.phone'
+import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
+import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
+import { Route as EntriesIdRouteImport } from './routes/entries.$id'
+import { Route as OnboardingDistrictRouteImport } from './routes/onboarding.district'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminScrapeJobsRoute = AdminScrapeJobsRouteImport.update({
+  id: '/admin/scrape-jobs',
+  path: '/admin/scrape-jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthPhoneRoute = AuthPhoneRouteImport.update({
+  id: '/auth/phone',
+  path: '/auth/phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/auth/verify',
+  path: '/auth/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DistrictSlugRoute = DistrictSlugRouteImport.update({
+  id: '/district/$slug',
+  path: '/district/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntriesIdRoute = EntriesIdRouteImport.update({
+  id: '/entries/$id',
+  path: '/entries/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingDistrictRoute = OnboardingDistrictRouteImport.update({
+  id: '/onboarding/district',
+  path: '/onboarding/district',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/map': typeof MapRoute
+  '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
+  '/auth/phone': typeof AuthPhoneRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/map': typeof MapRoute
+  '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
+  '/auth/phone': typeof AuthPhoneRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/map': typeof MapRoute
+  '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
+  '/auth/phone': typeof AuthPhoneRoute
+  '/auth/verify': typeof AuthVerifyRoute
+  '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/map'
+    | '/profile'
+    | '/admin/scrape-jobs'
+    | '/auth/phone'
+    | '/auth/verify'
+    | '/district/$slug'
+    | '/entries/$id'
+    | '/onboarding/district'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/map'
+    | '/profile'
+    | '/admin/scrape-jobs'
+    | '/auth/phone'
+    | '/auth/verify'
+    | '/district/$slug'
+    | '/entries/$id'
+    | '/onboarding/district'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/map'
+    | '/profile'
+    | '/admin/scrape-jobs'
+    | '/auth/phone'
+    | '/auth/verify'
+    | '/district/$slug'
+    | '/entries/$id'
+    | '/onboarding/district'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  MapRoute: typeof MapRoute
+  ProfileRoute: typeof ProfileRoute
+  AdminScrapeJobsRoute: typeof AdminScrapeJobsRoute
+  AuthPhoneRoute: typeof AuthPhoneRoute
+  AuthVerifyRoute: typeof AuthVerifyRoute
+  DistrictSlugRoute: typeof DistrictSlugRoute
+  EntriesIdRoute: typeof EntriesIdRoute
+  OnboardingDistrictRoute: typeof OnboardingDistrictRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/scrape-jobs': {
+      id: '/admin/scrape-jobs'
+      path: '/admin/scrape-jobs'
+      fullPath: '/admin/scrape-jobs'
+      preLoaderRoute: typeof AdminScrapeJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/phone': {
+      id: '/auth/phone'
+      path: '/auth/phone'
+      fullPath: '/auth/phone'
+      preLoaderRoute: typeof AuthPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify': {
+      id: '/auth/verify'
+      path: '/auth/verify'
+      fullPath: '/auth/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/district/$slug': {
+      id: '/district/$slug'
+      path: '/district/$slug'
+      fullPath: '/district/$slug'
+      preLoaderRoute: typeof DistrictSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entries/$id': {
+      id: '/entries/$id'
+      path: '/entries/$id'
+      fullPath: '/entries/$id'
+      preLoaderRoute: typeof EntriesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding/district': {
+      id: '/onboarding/district'
+      path: '/onboarding/district'
+      fullPath: '/onboarding/district'
+      preLoaderRoute: typeof OnboardingDistrictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  MapRoute: MapRoute,
+  ProfileRoute: ProfileRoute,
+  AdminScrapeJobsRoute: AdminScrapeJobsRoute,
+  AuthPhoneRoute: AuthPhoneRoute,
+  AuthVerifyRoute: AuthVerifyRoute,
+  DistrictSlugRoute: DistrictSlugRoute,
+  EntriesIdRoute: EntriesIdRoute,
+  OnboardingDistrictRoute: OnboardingDistrictRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
