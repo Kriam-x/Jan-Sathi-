@@ -106,7 +106,7 @@ function DistrictFeed() {
           className="absolute inset-0 h-full w-full object-cover opacity-40 dark:opacity-30"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
-        <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-14">
+        <div className="relative mx-auto max-w-6xl px-6 py-16">
           <Link to="/map" className="text-sm text-muted-foreground hover:text-foreground">
             ← Back to map
           </Link>
