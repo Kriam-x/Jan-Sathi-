@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as AuthPhoneRouteImport } from './routes/auth.phone'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
 import { Route as EntriesIdRouteImport } from './routes/entries.$id'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthPhoneRoute = AuthPhoneRouteImport.update({
+  id: '/auth/phone',
+  path: '/auth/phone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DistrictSlugRoute = DistrictSlugRouteImport.update({
@@ -38,12 +44,14 @@ const EntriesIdRoute = EntriesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/auth/phone': typeof AuthPhoneRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/auth/phone': typeof AuthPhoneRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
 }
@@ -51,20 +59,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/auth/phone': typeof AuthPhoneRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/map' | '/district/$slug' | '/entries/$id'
+  fullPaths: '/' | '/map' | '/auth/phone' | '/district/$slug' | '/entries/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/map' | '/district/$slug' | '/entries/$id'
-  id: '__root__' | '/' | '/map' | '/district/$slug' | '/entries/$id'
+  to: '/' | '/map' | '/auth/phone' | '/district/$slug' | '/entries/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/map'
+    | '/auth/phone'
+    | '/district/$slug'
+    | '/entries/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapRoute: typeof MapRoute
+  AuthPhoneRoute: typeof AuthPhoneRoute
   DistrictSlugRoute: typeof DistrictSlugRoute
   EntriesIdRoute: typeof EntriesIdRoute
 }
@@ -83,6 +99,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/phone': {
+      id: '/auth/phone'
+      path: '/auth/phone'
+      fullPath: '/auth/phone'
+      preLoaderRoute: typeof AuthPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/district/$slug': {
@@ -105,6 +128,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapRoute: MapRoute,
+  AuthPhoneRoute: AuthPhoneRoute,
   DistrictSlugRoute: DistrictSlugRoute,
   EntriesIdRoute: EntriesIdRoute,
 }
