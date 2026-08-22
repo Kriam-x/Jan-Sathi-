@@ -40,6 +40,7 @@ function RegisterSocialWorker() {
     email: "",
     organisation: "",
     experience: "",
+    pastExperience: "",
     about: "",
   });
   const [fields, setFields] = useState([]);
