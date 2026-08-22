@@ -79,11 +79,12 @@ function EntryDetail() {
           {entry.summary && (
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">{entry.summary}</p>
           )}
-          {entry.details && (
+          {detail && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-              {entry.details}
+              {detail}
             </p>
           )}
+
 
           {facts.length > 0 && (
             <dl className="mt-8 grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2">
