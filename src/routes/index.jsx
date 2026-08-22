@@ -1,10 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MapPin, ShieldCheck, Vote } from "lucide-react";
 
 import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { ProjectVoteCard } from "@/components/entries/ProjectVoteCard";
+import { MapCanvas } from "@/components/map/MapCanvas";
 import { useAuth } from "@/hooks/useAuth";
+import { useDistricts } from "@/hooks/useDistricts";
 import { useEntries } from "@/hooks/useEntries";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
