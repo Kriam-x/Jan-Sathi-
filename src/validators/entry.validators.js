@@ -4,8 +4,7 @@ import { CLAIMED_STATUS_VALUES, ENTRY_STATUS_VALUES } from "../constants/index.j
 export const queryEntryValidator = [
   query("district")
     .optional()
-    .isMongoId()
-    .withMessage("Invalid district ID format"),
+    .trim(),
   query("claimedStatus")
     .optional()
     .isIn(CLAIMED_STATUS_VALUES)
@@ -66,9 +65,7 @@ export const createEntryValidator = [
     .withMessage("Entry title is required"),
   body("district")
     .notEmpty()
-    .withMessage("District ID is required")
-    .isMongoId()
-    .withMessage("Invalid District ID format"),
+    .withMessage("District ID is required"),
   body("category")
     .optional()
     .trim(),

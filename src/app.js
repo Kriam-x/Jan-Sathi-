@@ -20,7 +20,7 @@ app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN || "*",
     methods: ["GET", "POST", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-device-id", "x-scraper-key"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-device-id", "x-scraper-key", "x-latitude", "x-longitude"],
   })
 );
 
@@ -28,11 +28,13 @@ app.use(
 app.use(express.json({ limit: "160kb" }));
 app.use(express.urlencoded({ extended: true, limit: "160kb" }));
 
-// Route declarations
+// Route declarations & aliases for seamless frontend integration
 app.use("/api/v1", healthcheckRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", authRouter); // Supports /users/me & /users/me/district
 app.use("/api/v1/districts", districtRouter);
-app.use("/api/v1/entries", voteRouter); // mounts /:entryId/vote & /:entryId/vote/me
+app.use("/api/v1/votes", voteRouter); // Supports /votes/me
+app.use("/api/v1/entries", voteRouter); // Mounts /:entryId/vote & /:entryId/vote/me
 app.use("/api/v1/entries", entryRouter);
 app.use("/api/v1/scrape", scrapeRouter);
 app.use("/api/v1/admin", adminRouter);

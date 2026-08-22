@@ -59,7 +59,9 @@ export const requestOtp = asyncHandler(async (req, res) => {
  * @route POST /api/v1/auth/verify-otp
  */
 export const verifyOtp = asyncHandler(async (req, res) => {
-  const { phone, otp, lat, lng, latitude, longitude } = req.body;
+  const { phone, otp, code, lat, lng, latitude, longitude } = req.body;
+  const otpCode = otp || code;
+
   const { e164 } = normalizePhoneNumber(phone);
   const normalizedPhone = e164 || phone;
   const deviceId = req.deviceId || req.header("x-device-id");
@@ -73,7 +75,7 @@ export const verifyOtp = asyncHandler(async (req, res) => {
     throw new ApiError(400, "OTP has expired. Please request a new one.");
   }
 
-  const isMatch = await compareOtp(otp, user.otpHash);
+  const isMatch = await compareOtp(otpCode, user.otpHash);
   if (!isMatch) {
     throw new ApiError(400, "Invalid OTP. Please check the code and try again.");
   }
@@ -148,12 +150,29 @@ export const logout = asyncHandler(async (req, res) => {
 
 /**
  * @desc Set self-declared primary district for voting
- * @route POST /api/v1/auth/select-district
+ * @route POST /api/v1/auth/select-district & POST /api/v1/users/me/district
  */
 export const selectDistrict = asyncHandler(async (req, res) => {
-  const { districtId } = req.body;
+  const targetDistrict = req.body.districtId || req.body.district || req.body.slug || req.body.code;
 
-  const district = await District.findById(districtId);
+  if (!targetDistrict) {
+    throw new ApiError(400, "District parameter is required.");
+  }
+
+  let district;
+  if (targetDistrict.match(/^[0-9a-fA-F]{24}$/)) {
+    district = await District.findById(targetDistrict);
+  }
+
+  if (!district) {
+    district = await District.findOne({
+      $or: [
+        { code: targetDistrict.toUpperCase() },
+        { name: { $regex: new RegExp(`^${targetDistrict}$`, "i") } }
+      ]
+    });
+  }
+
   if (!district) {
     throw new ApiError(404, "Target district not found.");
   }
@@ -167,13 +186,13 @@ export const selectDistrict = asyncHandler(async (req, res) => {
     .select("-otpHash -voteOtpHash");
 
   return res.status(200).json(
-    new ApiResponse(200, { user: updatedUser }, "District set successfully.")
+    new ApiResponse(200, { user: updatedUser, district: updatedUser.district }, "District set successfully.")
   );
 });
 
 /**
  * @desc Get current authenticated user profile
- * @route GET /api/v1/auth/me
+ * @route GET /api/v1/auth/me & GET /api/v1/users/me
  */
 export const getMe = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id)

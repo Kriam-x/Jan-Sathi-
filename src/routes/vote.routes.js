@@ -2,7 +2,8 @@ import { Router } from "express";
 import {
   requestVoteOtp,
   castVote,
-  getMyVoteOnEntry
+  getMyVoteOnEntry,
+  getUserVoteHistory
 } from "../controllers/vote.controller.js";
 import {
   requestVoteOtpValidator,
@@ -14,6 +15,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router({ mergeParams: true });
 
+router.get("/me", verifyJWT, getUserVoteHistory);
 router.post("/:entryId/vote/request-otp", verifyJWT, requestVoteOtpValidator, validate, requestVoteOtp);
 router.post("/:entryId/vote", verifyJWT, voteOnEntryValidator, validate, castVote);
 router.get("/:entryId/vote/me", verifyJWT, getMyVoteValidator, validate, getMyVoteOnEntry);

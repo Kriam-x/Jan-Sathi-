@@ -2,7 +2,7 @@ import { getDeviceId } from "./deviceId";
 import { mockFallback } from "./mockApi";
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api"
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api/v1"
 ).replace(/\/$/, "");
 
 export const TOKEN_KEY = "ct_jwt";
@@ -69,6 +69,19 @@ export async function apiRequest(path, { method = "GET", body, headers = {}, aut
     const message =
       (payload && (payload.message || payload.error)) || `Request failed (${res.status})`;
     throw new ApiError(message, res.status, payload);
+  }
+
+  // If response matches ApiResponse { statusCode, data, message }, unwrap data while preserving meta
+  if (payload && typeof payload === "object" && payload.data !== undefined) {
+    if (typeof payload.data === "object" && payload.data !== null && !Array.isArray(payload.data)) {
+      return {
+        ...payload.data,
+        message: payload.message,
+        statusCode: payload.statusCode,
+        rawPayload: payload
+      };
+    }
+    return payload.data;
   }
 
   return payload;

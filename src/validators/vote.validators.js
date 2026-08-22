@@ -19,18 +19,17 @@ export const voteOnEntryValidator = [
   param("entryId")
     .isMongoId()
     .withMessage("Invalid Entry ID format"),
-  body("vote")
-    .trim()
-    .notEmpty()
-    .withMessage("Vote selection is required")
-    .isIn(VOTE_TYPE_VALUES)
-    .withMessage(`Vote must be one of: ${VOTE_TYPE_VALUES.join(", ")}`),
-  body("otp")
-    .trim()
-    .notEmpty()
-    .withMessage("OTP is required to verify your vote")
-    .isLength({ min: 4, max: 8 })
-    .withMessage("OTP must be between 4 and 8 digits"),
+  body().custom((value, { req }) => {
+    const voteChoice = req.body.vote || req.body.choice;
+    if (!voteChoice || !VOTE_TYPE_VALUES.includes(voteChoice)) {
+      throw new Error(`Vote selection (vote or choice) must be one of: ${VOTE_TYPE_VALUES.join(", ")}`);
+    }
+    const otpCode = req.body.otp || req.body.otpCode;
+    if (!otpCode || typeof otpCode !== "string" || otpCode.trim().length < 4 || otpCode.trim().length > 8) {
+      throw new Error("Voting OTP (otp or otpCode) is required and must be 4-8 digits");
+    }
+    return true;
+  }),
   body("lat")
     .optional()
     .isNumeric()

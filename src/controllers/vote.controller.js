@@ -111,11 +111,16 @@ export const requestVoteOtp = asyncHandler(async (req, res) => {
  */
 export const castVote = asyncHandler(async (req, res) => {
   const { entryId } = req.params;
-  const { vote: newVoteChoice, otp } = req.body;
+  const newVoteChoice = req.body.vote || req.body.choice;
+  const otpCode = req.body.otp || req.body.otpCode;
   const user = await User.findById(req.user._id);
 
   if (!user) {
     throw new ApiError(401, "User not found.");
+  }
+
+  if (!newVoteChoice) {
+    throw new ApiError(400, "Vote choice is required.");
   }
 
   // 1. User district gate check
@@ -161,7 +166,7 @@ export const castVote = asyncHandler(async (req, res) => {
     );
   }
 
-  const isMatch = await compareOtp(otp, user.voteOtpHash);
+  const isMatch = await compareOtp(otpCode, user.voteOtpHash);
   if (!isMatch) {
     throw new ApiError(
       400,
@@ -218,7 +223,10 @@ export const castVote = asyncHandler(async (req, res) => {
       200,
       {
         vote: updatedVote,
-        voteSummary: entry.voteSummary
+        voteSummary: entry.voteSummary,
+        tally: entry.voteSummary,
+        myVote: newVoteChoice,
+        hasVoted: true
       },
       "Vote verified via OTP and recorded successfully."
     )
@@ -241,9 +249,28 @@ export const getMyVoteOnEntry = asyncHandler(async (req, res) => {
       {
         hasVoted: !!vote,
         vote: vote ? vote.vote : null,
+        myVote: vote ? vote.vote : null,
         voteDetail: vote
       },
       "User vote status fetched successfully."
     )
+  );
+});
+
+/**
+ * @desc Get all votes cast by signed-in user (User Vote History)
+ * @route GET /api/v1/votes/me & GET /api/v1/entries/votes/me
+ */
+export const getUserVoteHistory = asyncHandler(async (req, res) => {
+  const votes = await Vote.find({ user: req.user._id })
+    .populate({
+      path: "entry",
+      populate: { path: "district", select: "name state code" }
+    })
+    .sort({ updatedAt: -1 })
+    .lean();
+
+  return res.status(200).json(
+    new ApiResponse(200, { votes, count: votes.length }, "User vote history fetched successfully.")
   );
 });

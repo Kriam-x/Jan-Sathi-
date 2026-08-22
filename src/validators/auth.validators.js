@@ -14,12 +14,17 @@ export const verifyOtpValidator = [
     .trim()
     .notEmpty()
     .withMessage("Phone number is required"),
-  body("otp")
-    .trim()
-    .notEmpty()
-    .withMessage("OTP is required")
-    .isLength({ min: 4, max: 8 })
-    .withMessage("OTP must be between 4 and 8 digits"),
+  body().custom((value, { req }) => {
+    const otpCode = req.body.otp || req.body.code;
+    if (!otpCode || typeof otpCode !== "string" || otpCode.trim().length === 0) {
+      throw new Error("OTP or code is required");
+    }
+    const clean = otpCode.trim();
+    if (clean.length < 4 || clean.length > 8) {
+      throw new Error("OTP code must be between 4 and 8 digits");
+    }
+    return true;
+  }),
   body("lat")
     .optional()
     .isNumeric()
@@ -39,10 +44,11 @@ export const verifyOtpValidator = [
 ];
 
 export const selectDistrictValidator = [
-  body("districtId")
-    .trim()
-    .notEmpty()
-    .withMessage("District ID is required")
-    .isMongoId()
-    .withMessage("Invalid District ID format")
+  body().custom((value, { req }) => {
+    const target = req.body.districtId || req.body.district || req.body.slug || req.body.code;
+    if (!target) {
+      throw new Error("District parameter (district, districtId, or slug) is required");
+    }
+    return true;
+  })
 ];

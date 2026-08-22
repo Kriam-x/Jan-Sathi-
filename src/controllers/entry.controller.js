@@ -50,7 +50,6 @@ const getDateFilter = (startDate, endDate, timeframe) => {
 
   if (endDate) {
     const end = new Date(endDate);
-    // If time is 00:00:00, extend to 23:59:59.999
     if (end.getHours() === 0 && end.getMinutes() === 0) {
       end.setHours(23, 59, 59, 999);
     }
@@ -73,6 +72,12 @@ export const getAvailableFilters = asyncHandler(async (req, res) => {
     District.find({}, "name state code").sort({ name: 1 }).lean()
   ]);
 
+  const mappedDistricts = districts.map((d) => ({
+    ...d,
+    slug: d.code ? d.code.toLowerCase() : d.name.toLowerCase().replace(/\s+/g, "-"),
+    id: d._id
+  }));
+
   return res.status(200).json(
     new ApiResponse(
       200,
@@ -81,7 +86,7 @@ export const getAvailableFilters = asyncHandler(async (req, res) => {
         subCategories: subCategories.filter(Boolean).sort(),
         sourceTypes: sourceTypes.filter(Boolean).sort(),
         claimedStatuses: claimedStatuses.filter(Boolean).sort(),
-        districts,
+        districts: mappedDistricts,
         timeframeOptions: [
           { label: "Today", value: "today" },
           { label: "This Week", value: "this_week" },
@@ -122,7 +127,22 @@ export const getEntries = asyncHandler(async (req, res) => {
   const filter = { status };
 
   if (district) {
-    filter.district = district;
+    if (String(district).match(/^[0-9a-fA-F]{24}$/)) {
+      filter.district = district;
+    } else {
+      const distObj = await District.findOne({
+        $or: [
+          { code: String(district).toUpperCase() },
+          { name: { $regex: new RegExp(`^${district}$`, "i") } }
+        ]
+      });
+      if (distObj) {
+        filter.district = distObj._id;
+      } else {
+        // Unmatched district string -> force 0 results
+        filter.district = new mongoose.Types.ObjectId();
+      }
+    }
   }
 
   if (claimedStatus) {
@@ -130,12 +150,10 @@ export const getEntries = asyncHandler(async (req, res) => {
   }
 
   if (category) {
-    // Case-insensitive regex match or exact match for category/field
     filter.category = { $regex: new RegExp(`^${category}$`, "i") };
   }
 
   if (subCategory) {
-    // Case-insensitive regex match for subCategory
     filter.subCategory = { $regex: new RegExp(`^${subCategory}$`, "i") };
   }
 
@@ -197,7 +215,8 @@ export const getEntries = asyncHandler(async (req, res) => {
     return {
       ...entry,
       hasVoted: !!userVoteChoice,
-      userVote: userVoteChoice
+      userVote: userVoteChoice,
+      tally: entry.voteSummary
     };
   });
 
@@ -274,7 +293,8 @@ export const getEntryById = asyncHandler(async (req, res) => {
         entry: {
           ...entry,
           hasVoted: !!userVote,
-          userVote
+          userVote,
+          tally: entry.voteSummary
         },
         userVote,
         hasVoted: !!userVote,
@@ -307,8 +327,19 @@ export const createEntry = asyncHandler(async (req, res) => {
     location
   } = req.body;
 
+  let targetDistrictId = district;
+  if (district && !String(district).match(/^[0-9a-fA-F]{24}$/)) {
+    const distObj = await District.findOne({
+      $or: [
+        { code: String(district).toUpperCase() },
+        { name: { $regex: new RegExp(`^${district}$`, "i") } }
+      ]
+    });
+    if (distObj) targetDistrictId = distObj._id;
+  }
+
   const entry = await Entry.create({
-    district,
+    district: targetDistrictId,
     title,
     description: description || "",
     category: category || "Infrastructure",

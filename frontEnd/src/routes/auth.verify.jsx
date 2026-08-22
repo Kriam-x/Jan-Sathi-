@@ -32,10 +32,25 @@ function OtpVerify() {
   const [code, setCode] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  const [coords, setCoords] = useState(null);
 
-  // Ensure the device fingerprint exists before we submit the OTP.
+  // Ensure device fingerprint exists & request current geolocation position
   useEffect(() => {
     getDeviceId();
+    if (typeof window !== "undefined" && "geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setCoords({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          });
+        },
+        () => {
+          /* optional location permission denied */
+        },
+        { timeout: 5000 }
+      );
+    }
   }, []);
 
   const submit = async (event) => {
@@ -43,13 +58,22 @@ function OtpVerify() {
     setError(null);
     setPending(true);
     try {
+      const body = {
+        phone,
+        code,
+        otp: code,
+        ...(coords ? { lat: coords.lat, lng: coords.lng, latitude: coords.lat, longitude: coords.lng } : {}),
+      };
+
       const result = await apiRequest("/auth/verify-otp", {
         method: "POST",
-        body: { phone, code },
+        body,
         auth: false,
       });
-      const token = result?.token ?? result?.jwt ?? result?.accessToken;
-      const user = result?.user ?? null;
+
+      const token = result?.token ?? result?.data?.token ?? result?.jwt ?? result?.accessToken;
+      const user = result?.user ?? result?.data?.user ?? null;
+
       if (!token) throw new Error("The server did not return a session token.");
       signIn(token, user);
 
