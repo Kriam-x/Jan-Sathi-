@@ -184,7 +184,28 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
         user: { ...clone(MOCK_USER), phone: body?.phone ?? MOCK_USER.phone },
       };
     }
+
+    // Password signup / login — no OTP step in demo mode.
+    if (segments[1] === "signup" || segments[1] === "login") {
+      const email = String(body?.email ?? "").trim();
+      const password = String(body?.password ?? "");
+      if (!email.includes("@") || password.length < 6) return undefined;
+      const district = body?.district ?? store.districts[0]?.slug ?? null;
+      return {
+        token: "demo-session-token",
+        user: {
+          id: `u-${email}`,
+          name: body?.name ?? email.split("@")[0],
+          email,
+          district,
+          role: MOCK_USER.role,
+          verified: true,
+          demo: true,
+        },
+      };
+    }
   }
+
 
   // POST /users/me/district
   if (segments[0] === "users" && segments[1] === "me" && segments[2] === "district") {
