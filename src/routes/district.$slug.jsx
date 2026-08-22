@@ -123,7 +123,7 @@ function DistrictFeed() {
 
       <div className="mx-auto max-w-6xl px-6">
         {/* Stats + grievance call to action */}
-        <div className="relative z-10 -mt-12 grid gap-4 sm:grid-cols-3">
+        <div className="relative z-10 mt-8 grid gap-4 sm:grid-cols-3">
 
           <div className="rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
             <div className="flex items-center gap-2 text-primary">
