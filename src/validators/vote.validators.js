@@ -24,9 +24,13 @@ export const voteOnEntryValidator = [
     if (!voteChoice || !VOTE_TYPE_VALUES.includes(voteChoice)) {
       throw new Error(`Vote selection (vote or choice) must be one of: ${VOTE_TYPE_VALUES.join(", ")}`);
     }
-    const otpCode = req.body.otp || req.body.otpCode;
-    if (!otpCode || typeof otpCode !== "string" || otpCode.trim().length < 4 || otpCode.trim().length > 8) {
-      throw new Error("Voting OTP (otp or otpCode) is required and must be 4-8 digits");
+    const rawOtp = req.body.otp ?? req.body.otpCode;
+    if (rawOtp === undefined || rawOtp === null) {
+      throw new Error("Voting OTP (otp or otpCode) is required");
+    }
+    const clean = String(rawOtp).trim();
+    if (clean.length < 4 || clean.length > 8) {
+      throw new Error("Voting OTP must be 4-8 digits");
     }
     return true;
   }),

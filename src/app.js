@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.routes.js";
 import districtRouter from "./routes/district.routes.js";
 import entryRouter from "./routes/entry.routes.js";
 import voteRouter from "./routes/vote.routes.js";
+import socialWorkerRouter from "./routes/socialWorker.routes.js";
 import scrapeRouter from "./routes/scrape.routes.js";
 import adminRouter from "./routes/admin.routes.js";
 
@@ -33,6 +34,7 @@ app.use("/api/v1", healthcheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", authRouter); // Supports /users/me & /users/me/district
 app.use("/api/v1/districts", districtRouter);
+app.use("/api/v1/social-workers", socialWorkerRouter); // Supports GET & POST /social-workers
 app.use("/api/v1/votes", voteRouter); // Supports /votes/me
 app.use("/api/v1/entries", voteRouter); // Mounts /:entryId/vote & /:entryId/vote/me
 app.use("/api/v1/entries", entryRouter);

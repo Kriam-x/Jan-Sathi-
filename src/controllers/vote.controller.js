@@ -98,7 +98,7 @@ export const requestVoteOtp = asyncHandler(async (req, res) => {
         entryId: entry._id,
         voteOtpExpiresAt,
         smsProvider: smsResult.provider,
-        ...(process.env.NODE_ENV === "development" ? { devOtp: plainOtp } : {})
+        ...(process.env.NODE_ENV !== "production" ? { devOtp: plainOtp } : {})
       },
       "Voting verification OTP dispatched to your registered phone number."
     )

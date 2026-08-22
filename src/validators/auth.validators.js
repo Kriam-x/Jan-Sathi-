@@ -15,11 +15,11 @@ export const verifyOtpValidator = [
     .notEmpty()
     .withMessage("Phone number is required"),
   body().custom((value, { req }) => {
-    const otpCode = req.body.otp || req.body.code;
-    if (!otpCode || typeof otpCode !== "string" || otpCode.trim().length === 0) {
+    const rawOtp = req.body.otp ?? req.body.code;
+    if (rawOtp === undefined || rawOtp === null) {
       throw new Error("OTP or code is required");
     }
-    const clean = otpCode.trim();
+    const clean = String(rawOtp).trim();
     if (clean.length < 4 || clean.length > 8) {
       throw new Error("OTP code must be between 4 and 8 digits");
     }

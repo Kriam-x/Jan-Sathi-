@@ -47,7 +47,7 @@ export const requestOtp = asyncHandler(async (req, res) => {
         phone: normalizedPhone,
         otpExpiresAt,
         smsProvider: smsResult.provider,
-        ...(process.env.NODE_ENV === "development" ? { devOtp: plainOtp } : {})
+        ...(process.env.NODE_ENV !== "production" ? { devOtp: plainOtp } : {})
       },
       "OTP dispatched successfully to your phone number."
     )
@@ -160,14 +160,14 @@ export const selectDistrict = asyncHandler(async (req, res) => {
   }
 
   let district;
-  if (targetDistrict.match(/^[0-9a-fA-F]{24}$/)) {
+  if (String(targetDistrict).match(/^[0-9a-fA-F]{24}$/)) {
     district = await District.findById(targetDistrict);
   }
 
   if (!district) {
     district = await District.findOne({
       $or: [
-        { code: targetDistrict.toUpperCase() },
+        { code: String(targetDistrict).toUpperCase() },
         { name: { $regex: new RegExp(`^${targetDistrict}$`, "i") } }
       ]
     });
