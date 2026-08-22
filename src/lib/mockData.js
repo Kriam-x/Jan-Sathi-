@@ -388,3 +388,65 @@ export const MOCK_USER = {
   verified: true,
   demo: true,
 };
+
+/**
+ * Volunteers who registered themselves as social workers. `fields` are the
+ * categories they can help with; `districts` are the slugs they cover.
+ */
+export const MOCK_SOCIAL_WORKERS = [
+  {
+    id: "sw-1",
+    name: "Asha Kulkarni",
+    phone: "+91 98200 11221",
+    email: "asha.k@example.org",
+    organisation: "Pune Nagar Manch",
+    experience: "9 years",
+    fields: ["infrastructure", "water", "sanitation"],
+    districts: ["pune-city"],
+    about: "Helps residents file municipal complaints and follow up on ward-level works.",
+  },
+  {
+    id: "sw-2",
+    name: "Ravi Deshmukh",
+    phone: "+91 99870 33445",
+    email: "ravi.d@example.org",
+    organisation: "Right to Move Collective",
+    experience: "5 years",
+    fields: ["transport", "infrastructure"],
+    districts: ["pune-city", "bengaluru-south"],
+    about: "Tracks bus route and depot commitments; assists with RTI drafting.",
+  },
+  {
+    id: "sw-3",
+    name: "Meera Iyer",
+    phone: "+91 90080 55667",
+    email: "meera.i@example.org",
+    organisation: "Namma Ward Trust",
+    experience: "12 years",
+    fields: ["environment", "health"],
+    districts: ["bengaluru-south", "kochi"],
+    about: "Works on stormwater drains, lake restoration and clinic access.",
+  },
+  {
+    id: "sw-4",
+    name: "Imran Sheikh",
+    phone: "+91 98110 77889",
+    email: "imran.s@example.org",
+    organisation: "Delhi Basti Sahayata",
+    experience: "7 years",
+    fields: ["education", "welfare", "environment"],
+    districts: ["new-delhi"],
+    about: "Supports school infrastructure grievances and shelter access.",
+  },
+  {
+    id: "sw-5",
+    name: "Sunita Verma",
+    phone: "+91 94150 22334",
+    email: "sunita.v@example.org",
+    organisation: "Awadh Civic Forum",
+    experience: "4 years",
+    fields: ["sanitation", "welfare"],
+    districts: ["lucknow-central"],
+    about: "Ward-level sanitation monitoring and pension/welfare paperwork.",
+  },
+];

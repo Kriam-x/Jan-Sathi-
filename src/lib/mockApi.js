@@ -12,6 +12,7 @@ import {
   MOCK_ENTRIES,
   MOCK_REPRESENTATIVES,
   MOCK_SCRAPE_JOBS,
+  MOCK_SOCIAL_WORKERS,
   MOCK_USER,
   MOCK_VOTES,
 } from "./mockData";
@@ -24,6 +25,7 @@ const store = {
   votes: clone(MOCK_VOTES),
   scrapeJobs: clone(MOCK_SCRAPE_JOBS),
   representatives: clone(MOCK_REPRESENTATIVES),
+  socialWorkers: clone(MOCK_SOCIAL_WORKERS),
 };
 
 // Seed "my vote" on entries the demo user already voted on.
@@ -184,6 +186,37 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
     }
   }
 
+
+  // GET /social-workers?district=&field=  |  POST /social-workers
+  if (segments[0] === "social-workers") {
+    if (segments.length === 1 && verb === "GET") {
+      const district = query.get("district");
+      const field = query.get("field");
+      const list = store.socialWorkers
+        .filter((w) => (district ? (w.districts ?? []).includes(district) : true))
+        .filter((w) => (field && field !== "all" ? (w.fields ?? []).includes(field) : true));
+      return clone(list);
+    }
+
+    if (segments.length === 1 && verb === "POST") {
+      const name = String(body?.name ?? "").trim();
+      const phone = String(body?.phone ?? "").trim();
+      if (!name || !phone) return undefined;
+      const worker = {
+        id: `sw-${Date.now()}`,
+        name,
+        phone,
+        email: body?.email ?? null,
+        organisation: body?.organisation ?? null,
+        experience: body?.experience ?? null,
+        fields: Array.isArray(body?.fields) ? body.fields : [],
+        districts: Array.isArray(body?.districts) ? body.districts : [],
+        about: body?.about ?? null,
+      };
+      store.socialWorkers.unshift(worker);
+      return clone(worker);
+    }
+  }
 
   // GET /votes/me
   if (segments[0] === "votes" && segments[1] === "me") {

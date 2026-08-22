@@ -1,0 +1,214 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { ErrorBanner } from "@/components/common/ErrorBanner";
+import { useDistricts } from "@/hooks/useDistricts";
+import { SOCIAL_WORK_FIELDS, useRegisterSocialWorker } from "@/hooks/useSocialWorkers";
+import { titleCase } from "@/lib/format";
+
+export const Route = createFileRoute("/social-workers/register")({
+  head: () => ({
+    meta: [
+      { title: "Register as a social worker — Civic Tracker" },
+      {
+        name: "description",
+        content:
+          "Volunteer to help residents in your districts. Share the fields you work in so neighbours can reach you.",
+      },
+      { property: "og:title", content: "Register as a social worker — Civic Tracker" },
+      {
+        property: "og:description",
+        content: "List yourself as a social worker for the districts and issues you can help with.",
+      },
+    ],
+  }),
+  component: RegisterSocialWorker,
+});
+
+const inputClass =
+  "mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
+
+function RegisterSocialWorker() {
+  const navigate = useNavigate();
+  const districts = useDistricts();
+  const register = useRegisterSocialWorker();
+
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    organisation: "",
+    experience: "",
+    about: "",
+  });
+  const [fields, setFields] = useState([]);
+  const [slugs, setSlugs] = useState([]);
+
+  const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
+  const toggle = (list, setList, value) =>
+    setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+  const canSubmit =
+    form.name.trim().length > 1 &&
+    /^[+\d][\d\s-]{7,}$/.test(form.phone.trim()) &&
+    fields.length > 0 &&
+    slugs.length > 0;
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    if (!canSubmit) return;
+    try {
+      await register.mutateAsync({ ...form, fields, districts: slugs });
+      toast.success("You are listed as a social worker.");
+      navigate({ to: "/district/$slug", params: { slug: slugs[0] } });
+    } catch {
+      toast.error("Registration could not be completed.");
+    }
+  };
+
+  const chip = (active) =>
+    active
+      ? "rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground"
+      : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+
+  return (
+    <div className="mx-auto max-w-2xl px-6 py-12">
+      <Link to="/map" className="text-sm text-muted-foreground hover:text-foreground">
+        ← Back to map
+      </Link>
+
+      <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground">
+        Register as a social worker
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Your name, phone number and the issues you handle appear on the district pages you select, so
+        residents can reach you directly.
+      </p>
+
+      {register.isError && (
+        <div className="mt-6">
+          <ErrorBanner error={register.error} title="Registration failed" />
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="mt-8 space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="sw-name" className="text-xs font-medium text-muted-foreground">
+              Full name *
+            </label>
+            <input id="sw-name" required value={form.name} onChange={set("name")} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="sw-phone" className="text-xs font-medium text-muted-foreground">
+              Phone number *
+            </label>
+            <input
+              id="sw-phone"
+              required
+              inputMode="tel"
+              placeholder="+91 98xxx xxxxx"
+              value={form.phone}
+              onChange={set("phone")}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="sw-email" className="text-xs font-medium text-muted-foreground">
+              Email
+            </label>
+            <input
+              id="sw-email"
+              type="email"
+              value={form.email}
+              onChange={set("email")}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="sw-org" className="text-xs font-medium text-muted-foreground">
+              Organisation / collective
+            </label>
+            <input id="sw-org" value={form.organisation} onChange={set("organisation")} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="sw-exp" className="text-xs font-medium text-muted-foreground">
+              Years of experience
+            </label>
+            <input
+              id="sw-exp"
+              placeholder="e.g. 5 years"
+              value={form.experience}
+              onChange={set("experience")}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className="text-xs font-medium text-muted-foreground">
+            Fields you can help in *
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {SOCIAL_WORK_FIELDS.map((field) => (
+              <button
+                key={field}
+                type="button"
+                onClick={() => toggle(fields, setFields, field)}
+                className={chip(fields.includes(field))}
+                aria-pressed={fields.includes(field)}
+              >
+                {titleCase(field)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-xs font-medium text-muted-foreground">
+            Districts you can help in *
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(districts.data ?? []).map((d) => (
+              <button
+                key={String(d.slug)}
+                type="button"
+                onClick={() => toggle(slugs, setSlugs, d.slug)}
+                className={chip(slugs.includes(d.slug))}
+                aria-pressed={slugs.includes(d.slug)}
+              >
+                {d.name ?? titleCase(d.slug)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor="sw-about" className="text-xs font-medium text-muted-foreground">
+            How you can help
+          </label>
+          <textarea
+            id="sw-about"
+            rows={4}
+            value={form.about}
+            onChange={set("about")}
+            placeholder="Filing complaints, RTI drafting, ward follow-ups…"
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={!canSubmit || register.isPending}
+          className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+        >
+          {register.isPending ? "Submitting…" : "Register"}
+        </button>
+        <p className="text-xs text-muted-foreground">
+          By registering you agree to your name, phone number and listed fields being shown publicly.
+        </p>
+      </form>
+    </div>
+  );
+}

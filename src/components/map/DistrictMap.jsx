@@ -4,8 +4,15 @@ import L from "leaflet";
 import { useMemo, useState } from "react";
 import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
 
-const DEFAULT_CENTER = [22.9734, 78.6569]; // India centroid — adjust per deployment
+const DEFAULT_CENTER = [22.9734, 78.6569]; // India centroid
+// Hard bounds around India so panning/zooming never reveals neighbouring countries.
+const INDIA_BOUNDS = [
+  [6.0, 67.5],
+  [37.2, 97.6],
+];
+const INDIA_MIN_ZOOM = 4;
 const ZOOM_PRESETS = [
+  { label: "India", zoom: INDIA_MIN_ZOOM },
   { label: "State", zoom: 6 },
   { label: "District", zoom: 9 },
   { label: "City", zoom: 12 },
@@ -21,13 +28,17 @@ function centroidOf(district) {
 
 function ZoomPresets() {
   const map = useMap();
+  const goTo = (zoom) => {
+    if (zoom <= INDIA_MIN_ZOOM) map.fitBounds(INDIA_BOUNDS);
+    else map.setZoom(zoom);
+  };
   return (
     <div className="absolute right-3 top-3 z-500 flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm">
       {ZOOM_PRESETS.map((preset) => (
         <button
           key={preset.label}
           type="button"
-          onClick={() => map.setZoom(preset.zoom)}
+          onClick={() => goTo(preset.zoom)}
           className="px-3 py-2 text-xs text-foreground transition-colors hover:bg-accent"
         >
           {preset.label}
@@ -58,9 +69,11 @@ export default function DistrictMap({ districts = [], onSelect, selectedSlug, he
     <div className="relative overflow-hidden rounded-lg border border-border" style={{ height }}>
       <MapContainer
         center={initialCenter}
-        zoom={points.length ? 7 : 5}
-        minZoom={3}
+        zoom={points.length ? 7 : INDIA_MIN_ZOOM}
+        minZoom={INDIA_MIN_ZOOM}
         maxZoom={19}
+        maxBounds={INDIA_BOUNDS}
+        maxBoundsViscosity={1}
         scrollWheelZoom
         className="h-full w-full"
       >
