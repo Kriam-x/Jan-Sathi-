@@ -46,15 +46,18 @@ function EntryDetail() {
   }
 
   const districtSlug = entry.district?.slug ?? entry.district ?? entry.districtSlug;
+  const deadline = entry.dueAt ?? entry.deadline;
+  const detail = entry.detail ?? entry.details;
 
   const facts = [
     ["Category", entry.category ? titleCase(entry.category) : null],
     ["Promised on", entry.promisedAt ? formatDate(entry.promisedAt) : null],
-    ["Deadline", entry.deadline ? formatDate(entry.deadline) : null],
+    ["Deadline", deadline ? formatDate(deadline) : null],
     ["Budget", entry.budget !== undefined && entry.budget !== null ? formatCurrency(entry.budget, entry.currency) : null],
     ["Responsible", entry.responsible ?? entry.actor ?? null],
     ["Status", entry.status ? titleCase(entry.status) : null],
   ].filter(([, value]) => value);
+
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
