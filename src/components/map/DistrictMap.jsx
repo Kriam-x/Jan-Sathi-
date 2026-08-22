@@ -105,6 +105,7 @@ export default function DistrictMap({ districts = [], onSelect, selectedSlug, he
           maxZoom={19}
           maxNativeZoom={19}
         />
+        <IndiaZoomClamp />
         <ZoomPresets />
 
         {districts
