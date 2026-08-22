@@ -15,6 +15,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as AdminScrapeJobsRouteImport } from './routes/admin.scrape-jobs'
 import { Route as AuthPhoneRouteImport } from './routes/auth.phone'
+import { Route as AuthSignupRouteImport } from './routes/auth.signup'
 import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
 import { Route as EntriesIdRouteImport } from './routes/entries.$id'
@@ -50,6 +51,11 @@ const AuthPhoneRoute = AuthPhoneRouteImport.update({
   path: '/auth/phone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthVerifyRoute = AuthVerifyRouteImport.update({
   id: '/auth/verify',
   path: '/auth/verify',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/admin/scrape-jobs'
     | '/auth/phone'
+    | '/auth/signup'
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/admin/scrape-jobs'
     | '/auth/phone'
+    | '/auth/signup'
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/admin/scrape-jobs'
     | '/auth/phone'
+    | '/auth/signup'
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   AdminScrapeJobsRoute: typeof AdminScrapeJobsRoute
   AuthPhoneRoute: typeof AuthPhoneRoute
+  AuthSignupRoute: typeof AuthSignupRoute
   AuthVerifyRoute: typeof AuthVerifyRoute
   DistrictSlugRoute: typeof DistrictSlugRoute
   EntriesIdRoute: typeof EntriesIdRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/verify': {
       id: '/auth/verify'
       path: '/auth/verify'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   AdminScrapeJobsRoute: AdminScrapeJobsRoute,
   AuthPhoneRoute: AuthPhoneRoute,
+  AuthSignupRoute: AuthSignupRoute,
   AuthVerifyRoute: AuthVerifyRoute,
   DistrictSlugRoute: DistrictSlugRoute,
   EntriesIdRoute: EntriesIdRoute,
