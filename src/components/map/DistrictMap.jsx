@@ -26,11 +26,33 @@ function centroidOf(district) {
   return [lat, lng];
 }
 
+/**
+ * Leaflet lets you zoom past maxBounds, which reveals neighbouring countries.
+ * Clamp the minimum zoom to whatever fits India in the current container size.
+ */
+function IndiaZoomClamp() {
+  const map = useMap();
+  useEffect(() => {
+    const clamp = () => {
+      const fitZoom = map.getBoundsZoom(L.latLngBounds(INDIA_BOUNDS), true);
+      const min = Math.max(INDIA_MIN_ZOOM, fitZoom);
+      map.setMinZoom(min);
+      if (map.getZoom() < min) map.setZoom(min);
+    };
+    clamp();
+    map.on("resize", clamp);
+    return () => map.off("resize", clamp);
+  }, [map]);
+  return null;
+}
+
 function ZoomPresets() {
   const map = useMap();
   const goTo = (zoom) => {
-    if (zoom <= INDIA_MIN_ZOOM) map.fitBounds(INDIA_BOUNDS);
-    else map.setZoom(zoom);
+    if (zoom <= map.getMinZoom()) {
+      map.setZoom(map.getMinZoom());
+      map.panInsideBounds(L.latLngBounds(INDIA_BOUNDS), { animate: true });
+    } else map.setZoom(zoom);
   };
   return (
     <div className="absolute right-3 top-3 z-500 flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm">
