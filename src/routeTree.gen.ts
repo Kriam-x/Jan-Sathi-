@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as AdminScrapeJobsRouteImport } from './routes/admin.scrape-jobs'
 import { Route as AuthPhoneRouteImport } from './routes/auth.phone'
 import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
@@ -37,6 +38,11 @@ const MapRoute = MapRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminScrapeJobsRoute = AdminScrapeJobsRouteImport.update({
+  id: '/admin/scrape-jobs',
+  path: '/admin/scrape-jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthPhoneRoute = AuthPhoneRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/map': typeof MapRoute
   '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/map': typeof MapRoute
   '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/map': typeof MapRoute
   '/profile': typeof ProfileRoute
+  '/admin/scrape-jobs': typeof AdminScrapeJobsRoute
   '/auth/phone': typeof AuthPhoneRoute
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/map'
     | '/profile'
+    | '/admin/scrape-jobs'
     | '/auth/phone'
     | '/auth/verify'
     | '/district/$slug'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/map'
     | '/profile'
+    | '/admin/scrape-jobs'
     | '/auth/phone'
     | '/auth/verify'
     | '/district/$slug'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/map'
     | '/profile'
+    | '/admin/scrape-jobs'
     | '/auth/phone'
     | '/auth/verify'
     | '/district/$slug'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   MapRoute: typeof MapRoute
   ProfileRoute: typeof ProfileRoute
+  AdminScrapeJobsRoute: typeof AdminScrapeJobsRoute
   AuthPhoneRoute: typeof AuthPhoneRoute
   AuthVerifyRoute: typeof AuthVerifyRoute
   DistrictSlugRoute: typeof DistrictSlugRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/scrape-jobs': {
+      id: '/admin/scrape-jobs'
+      path: '/admin/scrape-jobs'
+      fullPath: '/admin/scrape-jobs'
+      preLoaderRoute: typeof AdminScrapeJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/phone': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   MapRoute: MapRoute,
   ProfileRoute: ProfileRoute,
+  AdminScrapeJobsRoute: AdminScrapeJobsRoute,
   AuthPhoneRoute: AuthPhoneRoute,
   AuthVerifyRoute: AuthVerifyRoute,
   DistrictSlugRoute: DistrictSlugRoute,
