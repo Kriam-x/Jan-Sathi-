@@ -106,7 +106,7 @@ function DistrictFeed() {
           className="absolute inset-0 h-full w-full object-cover opacity-40 dark:opacity-30"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
-        <div className="relative mx-auto max-w-6xl px-6 py-14">
+        <div className="relative mx-auto max-w-6xl px-6 pb-24 pt-14">
           <Link to="/map" className="text-sm text-muted-foreground hover:text-foreground">
             ← Back to map
           </Link>
@@ -123,7 +123,8 @@ function DistrictFeed() {
 
       <div className="mx-auto max-w-6xl px-6">
         {/* Stats + grievance call to action */}
-        <div className="-mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="-mt-12 grid gap-4 sm:grid-cols-3">
+
           <div className="rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
             <div className="flex items-center gap-2 text-primary">
               <ListChecks className="h-4 w-4" aria-hidden="true" />
