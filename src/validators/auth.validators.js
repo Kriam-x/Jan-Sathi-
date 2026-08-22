@@ -19,7 +19,23 @@ export const verifyOtpValidator = [
     .notEmpty()
     .withMessage("OTP is required")
     .isLength({ min: 4, max: 8 })
-    .withMessage("OTP must be between 4 and 8 digits")
+    .withMessage("OTP must be between 4 and 8 digits"),
+  body("lat")
+    .optional()
+    .isNumeric()
+    .withMessage("Latitude must be a valid number"),
+  body("lng")
+    .optional()
+    .isNumeric()
+    .withMessage("Longitude must be a valid number"),
+  body("latitude")
+    .optional()
+    .isNumeric()
+    .withMessage("Latitude must be a valid number"),
+  body("longitude")
+    .optional()
+    .isNumeric()
+    .withMessage("Longitude must be a valid number")
 ];
 
 export const selectDistrictValidator = [

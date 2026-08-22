@@ -20,6 +20,17 @@ const districtSchema = new Schema(
       uppercase: true,
       trim: true
     },
+    location: {
+      type: {
+        type: String,
+        enum: ["Point"],
+        default: "Point"
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+        default: [78.0322, 30.3165]
+      }
+    },
     geometry: {
       type: {
         type: String,

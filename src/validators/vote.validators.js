@@ -4,7 +4,15 @@ import { VOTE_TYPE_VALUES } from "../constants/index.js";
 export const requestVoteOtpValidator = [
   param("entryId")
     .isMongoId()
-    .withMessage("Invalid Entry ID format")
+    .withMessage("Invalid Entry ID format"),
+  body("lat")
+    .optional()
+    .isNumeric()
+    .withMessage("Latitude must be a valid number"),
+  body("lng")
+    .optional()
+    .isNumeric()
+    .withMessage("Longitude must be a valid number")
 ];
 
 export const voteOnEntryValidator = [
@@ -22,7 +30,15 @@ export const voteOnEntryValidator = [
     .notEmpty()
     .withMessage("OTP is required to verify your vote")
     .isLength({ min: 4, max: 8 })
-    .withMessage("OTP must be between 4 and 8 digits")
+    .withMessage("OTP must be between 4 and 8 digits"),
+  body("lat")
+    .optional()
+    .isNumeric()
+    .withMessage("Latitude must be a valid number"),
+  body("lng")
+    .optional()
+    .isNumeric()
+    .withMessage("Longitude must be a valid number")
 ];
 
 export const getMyVoteValidator = [

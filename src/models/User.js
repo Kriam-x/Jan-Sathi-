@@ -55,6 +55,12 @@ const userSchema = new Schema(
       type: String,
       default: null
     },
+    lastLocation: {
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
+      ipRegion: { type: String, default: null },
+      updatedAt: { type: Date, default: null }
+    },
     isVerified: {
       type: Boolean,
       default: false

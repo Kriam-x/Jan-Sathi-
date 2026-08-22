@@ -1,14 +1,43 @@
 import { Vote } from "../models/Vote.js";
 import { Entry } from "../models/Entry.js";
 import { User } from "../models/User.js";
+import { District } from "../models/District.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateOtp, hashOtp, compareOtp, isOtpExpired } from "../utils/Otp.js";
 import { sendSmsOtp } from "../utils/sms.js";
+import { calculateDistanceKm, getDistrictCenter } from "../utils/GeoDistance.js";
 
 /**
- * @desc Request OTP for voting re-verification on an entry
+ * Verifies if user is within the 25km geofence radius of their selected district.
+ */
+const verifyGeofence = async (req, user, entry) => {
+  const reqLat = req.body?.lat ?? req.body?.latitude ?? req.header("x-latitude");
+  const reqLng = req.body?.lng ?? req.body?.longitude ?? req.header("x-longitude");
+
+  let userLat = reqLat !== undefined && reqLat !== null ? Number(reqLat) : user.lastLocation?.latitude;
+  let userLng = reqLng !== undefined && reqLng !== null ? Number(reqLng) : user.lastLocation?.longitude;
+
+  if (userLat !== undefined && userLat !== null && userLng !== undefined && userLng !== null && !isNaN(userLat) && !isNaN(userLng)) {
+    const districtObj = await District.findById(user.district);
+    if (districtObj) {
+      const center = getDistrictCenter(districtObj);
+      const distanceKm = calculateDistanceKm(userLat, userLng, center.latitude, center.longitude);
+
+      const maxRadiusKm = Number(process.env.VOTE_MAX_RADIUS_KM || 25);
+      if (distanceKm > maxRadiusKm) {
+        throw new ApiError(
+          403,
+          `Location Restricted: You are currently ${distanceKm.toFixed(1)}km away from your registered district (${districtObj.name}). Voting is restricted to within a ${maxRadiusKm}km radius.`
+        );
+      }
+    }
+  }
+};
+
+/**
+ * @desc Request OTP for voting re-verification on an entry with 25km Geofence check
  * @route POST /api/v1/entries/:entryId/vote/request-otp
  */
 export const requestVoteOtp = asyncHandler(async (req, res) => {
@@ -44,7 +73,10 @@ export const requestVoteOtp = asyncHandler(async (req, res) => {
     );
   }
 
-  // 4. Generate voting OTP
+  // 4. 25km Radius Geofence Check
+  await verifyGeofence(req, user, entry);
+
+  // 5. Generate voting OTP
   const plainOtp = generateOtp();
   const hashedOtp = await hashOtp(plainOtp);
 
@@ -55,7 +87,7 @@ export const requestVoteOtp = asyncHandler(async (req, res) => {
   user.voteOtpExpiresAt = voteOtpExpiresAt;
   await user.save();
 
-  // 5. Send real SMS OTP to user's registered phone
+  // 6. Send real SMS OTP to user's registered phone
   const smsResult = await sendSmsOtp(user.phone, plainOtp, "vote");
 
   return res.status(200).json(
@@ -74,7 +106,7 @@ export const requestVoteOtp = asyncHandler(async (req, res) => {
 });
 
 /**
- * @desc Cast or update a vote on a specific entry with mandatory OTP re-verification
+ * @desc Cast or update a vote on a specific entry with mandatory OTP re-verification & 25km Geofence
  * @route POST /api/v1/entries/:entryId/vote
  */
 export const castVote = asyncHandler(async (req, res) => {
@@ -111,7 +143,10 @@ export const castVote = asyncHandler(async (req, res) => {
     );
   }
 
-  // 4. MANDATORY PER-VOTE OTP RE-VERIFICATION
+  // 4. 25km Radius Geofence Check
+  await verifyGeofence(req, user, entry);
+
+  // 5. MANDATORY PER-VOTE OTP RE-VERIFICATION
   if (!user.voteOtpHash || !user.voteOtpExpiresAt) {
     throw new ApiError(
       400,
@@ -139,7 +174,7 @@ export const castVote = asyncHandler(async (req, res) => {
   user.voteOtpExpiresAt = null;
   await user.save();
 
-  // 5. Check existing vote for unique compound index (user, entry)
+  // 6. Check existing vote for unique compound index (user, entry)
   const existingVote = await Vote.findOne({ user: user._id, entry: entry._id });
 
   let updatedVote;

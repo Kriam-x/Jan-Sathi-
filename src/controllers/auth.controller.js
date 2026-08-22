@@ -37,7 +37,7 @@ export const requestOtp = asyncHandler(async (req, res) => {
 
   await user.save();
 
-  // Send real SMS to user's phone via configured provider (Fast2SMS / Twilio / 2Factor / fallback)
+  // Send real SMS to user's phone via configured provider
   const smsResult = await sendSmsOtp(normalizedPhone, plainOtp, "login");
 
   return res.status(200).json(
@@ -47,7 +47,6 @@ export const requestOtp = asyncHandler(async (req, res) => {
         phone: normalizedPhone,
         otpExpiresAt,
         smsProvider: smsResult.provider,
-        // In dev mode, return plainOtp for convenience testing
         ...(process.env.NODE_ENV === "development" ? { devOtp: plainOtp } : {})
       },
       "OTP dispatched successfully to your phone number."
@@ -56,11 +55,11 @@ export const requestOtp = asyncHandler(async (req, res) => {
 });
 
 /**
- * @desc Verify OTP & log user in, returns JWT token
+ * @desc Verify OTP & log user in, capture location coordinates & IP, return JWT token
  * @route POST /api/v1/auth/verify-otp
  */
 export const verifyOtp = asyncHandler(async (req, res) => {
-  const { phone, otp } = req.body;
+  const { phone, otp, lat, lng, latitude, longitude } = req.body;
   const { e164 } = normalizePhoneNumber(phone);
   const normalizedPhone = e164 || phone;
   const deviceId = req.deviceId || req.header("x-device-id");
@@ -79,11 +78,34 @@ export const verifyOtp = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid OTP. Please check the code and try again.");
   }
 
-  // Update login and verification state
+  // Extract client location coordinates from body or headers
+  const reqLat = lat ?? latitude ?? req.header("x-latitude");
+  const reqLng = lng ?? longitude ?? req.header("x-longitude");
+
+  const clientIp = getClientIp(req);
+  const ipRegion = await getIpRegion(clientIp);
+
+  let userLat = reqLat !== undefined && reqLat !== null ? Number(reqLat) : null;
+  let userLng = reqLng !== undefined && reqLng !== null ? Number(reqLng) : null;
+
+  if (userLat !== null && isNaN(userLat)) userLat = null;
+  if (userLng !== null && isNaN(userLng)) userLng = null;
+
+  // Record verification & location state
   user.isLoggedIn = true;
   user.isVerified = true;
   user.otpHash = null;
   user.otpExpiresAt = null;
+  user.verificationIp = clientIp;
+  user.verificationIpRegion = ipRegion;
+
+  user.lastLocation = {
+    latitude: userLat,
+    longitude: userLng,
+    ipRegion: ipRegion,
+    updatedAt: new Date()
+  };
+
   if (deviceId) {
     user.deviceId = deviceId;
   }
@@ -100,9 +122,10 @@ export const verifyOtp = asyncHandler(async (req, res) => {
       200,
       {
         user: populatedUser,
+        location: user.lastLocation,
         token
       },
-      "OTP verified successfully. Logged in."
+      "OTP verified successfully. Logged in and location logged."
     )
   );
 });
@@ -158,6 +181,6 @@ export const getMe = asyncHandler(async (req, res) => {
     .select("-otpHash -voteOtpHash");
 
   return res.status(200).json(
-    new ApiResponse(200, { user }, "User profile fetched successfully.")
+    new ApiResponse(200, { user, location: user.lastLocation }, "User profile fetched successfully.")
   );
 });
