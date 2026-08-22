@@ -4,8 +4,10 @@ import { ExternalLink } from "lucide-react";
 import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { Loader } from "@/components/common/Loader";
 import { VoteWidget } from "@/components/entries/VoteWidget";
+import { useDistrict } from "@/hooks/useDistricts";
 import { useEntry } from "@/hooks/useEntries";
 import { formatCurrency, formatDate, titleCase } from "@/lib/format";
+
 
 export const Route = createFileRoute("/entries/$id")({
   head: () => ({
