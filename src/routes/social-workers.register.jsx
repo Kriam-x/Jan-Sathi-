@@ -53,6 +53,8 @@ function RegisterSocialWorker() {
   const canSubmit =
     form.name.trim().length > 1 &&
     /^[+\d][\d\s-]{7,}$/.test(form.phone.trim()) &&
+    form.pastExperience.trim().length >= 20 &&
+    form.pastExperience.trim().length <= 1000 &&
     fields.length > 0 &&
     slugs.length > 0;
 
