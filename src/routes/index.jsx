@@ -97,6 +97,34 @@ function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-6 pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl tracking-tight text-foreground">
+              Find your district
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tap a district to open its feed, representatives, and grievance links.
+            </p>
+          </div>
+          <Link to="/map" className="text-sm text-primary underline-offset-2 hover:underline">
+            Full map →
+          </Link>
+        </div>
+        <div className="mt-6">
+          <MapCanvas
+            districts={districts.data ?? []}
+            height={360}
+            onSelect={(district) =>
+              district?.slug &&
+              navigate({ to: "/district/$slug", params: { slug: district.slug } })
+            }
+          />
+        </div>
+      </section>
+
+
+
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
