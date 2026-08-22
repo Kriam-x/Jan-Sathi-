@@ -51,8 +51,11 @@ const features = [
 
 function Home() {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const districts = useDistricts();
   const entries = useEntries();
   const featured = (entries.data ?? []).slice(0, 6);
+
 
   return (
     <div>
@@ -71,11 +74,12 @@ function Home() {
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             {!isAuthenticated && (
               <Link
-                to="/auth/signup"
+                to="/auth/phone"
                 className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                Create an account
+                Verify your phone
               </Link>
+
             )}
             <Link
               to="/map"
