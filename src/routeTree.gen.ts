@@ -15,6 +15,7 @@ import { Route as AuthPhoneRouteImport } from './routes/auth.phone'
 import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
 import { Route as EntriesIdRouteImport } from './routes/entries.$id'
+import { Route as OnboardingDistrictRouteImport } from './routes/onboarding.district'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const EntriesIdRoute = EntriesIdRouteImport.update({
   path: '/entries/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingDistrictRoute = OnboardingDistrictRouteImport.update({
+  id: '/onboarding/district',
+  path: '/onboarding/district',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/auth/verify': typeof AuthVerifyRoute
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
+  '/onboarding/district': typeof OnboardingDistrictRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
+    | '/onboarding/district'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
+    | '/onboarding/district'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/auth/verify'
     | '/district/$slug'
     | '/entries/$id'
+    | '/onboarding/district'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   AuthVerifyRoute: typeof AuthVerifyRoute
   DistrictSlugRoute: typeof DistrictSlugRoute
   EntriesIdRoute: typeof EntriesIdRoute
+  OnboardingDistrictRoute: typeof OnboardingDistrictRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntriesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding/district': {
+      id: '/onboarding/district'
+      path: '/onboarding/district'
+      fullPath: '/onboarding/district'
+      preLoaderRoute: typeof OnboardingDistrictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthVerifyRoute: AuthVerifyRoute,
   DistrictSlugRoute: DistrictSlugRoute,
   EntriesIdRoute: EntriesIdRoute,
+  OnboardingDistrictRoute: OnboardingDistrictRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
