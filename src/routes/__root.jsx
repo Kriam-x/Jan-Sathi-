@@ -10,6 +10,7 @@ import {
 import { useEffect } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { DemoModeBanner } from "@/components/common/DemoModeBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
@@ -138,6 +139,7 @@ function RootComponent() {
       <AuthProvider>
         <div className="flex min-h-screen flex-col bg-background">
           <Navbar />
+          <DemoModeBanner />
           <main className="flex-1">
             {/* Required: nested routes render here. */}
             <Outlet />
