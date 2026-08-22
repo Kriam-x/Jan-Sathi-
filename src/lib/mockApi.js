@@ -97,7 +97,7 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
 
   // GET /districts, GET /districts/:slug
   if (segments[0] === "districts") {
-    if (segments.length === 1) return { districts: clone(store.districts) };
+    if (segments.length === 1) return clone(store.districts);
     const district = store.districts.find((d) => d.slug === segments[1]);
     if (!district) return undefined;
     const entries = store.entries.filter((e) => e.district === district.slug);
@@ -113,7 +113,7 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
         .filter((e) => (district ? e.district === district : true))
         .filter((e) => (category && category !== "all" ? e.category === category : true))
         .map(withDistrictName);
-      return { entries: clone(entries) };
+      return clone(entries);
     }
 
     if (segments.length === 2 && verb === "GET") {
@@ -133,12 +133,12 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
       const entry = store.entries.find((e) => String(e.id) === String(vote.entryId));
       return { ...vote, entry: entry ? { id: entry.id, title: entry.title } : null };
     });
-    return { votes: clone(votes) };
+    return clone(votes);
   }
 
   // Admin queue
   if (segments[0] === "admin" && segments[1] === "scrape-jobs") {
-    if (segments.length === 2) return { data: clone(store.scrapeJobs) };
+    if (segments.length === 2) return clone(store.scrapeJobs);
     if (segments.length === 4 && verb === "POST") {
       const [, , id, action] = segments;
       const job = store.scrapeJobs.find((j) => String(j.id) === id);
