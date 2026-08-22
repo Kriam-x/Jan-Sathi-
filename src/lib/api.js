@@ -1,4 +1,5 @@
 import { getDeviceId } from "./deviceId";
+import { mockFallback } from "./mockApi";
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api"
@@ -43,6 +44,9 @@ export async function apiRequest(path, { method = "GET", body, headers = {}, aut
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
+    // Backend unreachable: serve the demo dataset when this path is mocked.
+    const mocked = mockFallback(path, { method, body });
+    if (mocked !== undefined) return mocked;
     throw new ApiError("Could not reach the Civic Tracker API. Is the backend running?", 0);
   }
 
@@ -57,6 +61,11 @@ export async function apiRequest(path, { method = "GET", body, headers = {}, aut
   }
 
   if (!res.ok) {
+    // Backend is up but broken (5xx): the demo dataset keeps the UI usable.
+    if (res.status >= 500) {
+      const mocked = mockFallback(path, { method, body });
+      if (mocked !== undefined) return mocked;
+    }
     const message =
       (payload && (payload.message || payload.error)) || `Request failed (${res.status})`;
     throw new ApiError(message, res.status, payload);
