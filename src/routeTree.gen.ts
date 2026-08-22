@@ -20,6 +20,7 @@ import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
 import { Route as EntriesIdRouteImport } from './routes/entries.$id'
 import { Route as OnboardingDistrictRouteImport } from './routes/onboarding.district'
+import { Route as SocialWorkersRegisterRouteImport } from './routes/social-workers.register'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const OnboardingDistrictRoute = OnboardingDistrictRouteImport.update({
   path: '/onboarding/district',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SocialWorkersRegisterRoute = SocialWorkersRegisterRouteImport.update({
+  id: '/social-workers/register',
+  path: '/social-workers/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
   '/onboarding/district': typeof OnboardingDistrictRoute
+  '/social-workers/register': typeof SocialWorkersRegisterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
   '/onboarding/district': typeof OnboardingDistrictRoute
+  '/social-workers/register': typeof SocialWorkersRegisterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/district/$slug': typeof DistrictSlugRoute
   '/entries/$id': typeof EntriesIdRoute
   '/onboarding/district': typeof OnboardingDistrictRoute
+  '/social-workers/register': typeof SocialWorkersRegisterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/district/$slug'
     | '/entries/$id'
     | '/onboarding/district'
+    | '/social-workers/register'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/district/$slug'
     | '/entries/$id'
     | '/onboarding/district'
+    | '/social-workers/register'
   id:
     | '__root__'
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/district/$slug'
     | '/entries/$id'
     | '/onboarding/district'
+    | '/social-workers/register'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   DistrictSlugRoute: typeof DistrictSlugRoute
   EntriesIdRoute: typeof EntriesIdRoute
   OnboardingDistrictRoute: typeof OnboardingDistrictRoute
+  SocialWorkersRegisterRoute: typeof SocialWorkersRegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingDistrictRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/social-workers/register': {
+      id: '/social-workers/register'
+      path: '/social-workers/register'
+      fullPath: '/social-workers/register'
+      preLoaderRoute: typeof SocialWorkersRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   DistrictSlugRoute: DistrictSlugRoute,
   EntriesIdRoute: EntriesIdRoute,
   OnboardingDistrictRoute: OnboardingDistrictRoute,
+  SocialWorkersRegisterRoute: SocialWorkersRegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
