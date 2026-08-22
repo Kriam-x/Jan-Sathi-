@@ -1,0 +1,311 @@
+{
+  "info": {
+    "_postman_id": "c1v1c-7r4ck3r-b4ck3nd-c0ll3c710n",
+    "name": "Civic Tracker API",
+    "description": "Complete Postman collection for Civic Tracker backend API testing including Auth with Device Binding, Districts, Entries, District-Locked Voting, Scraper staging push, and Admin review.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "deviceId", "value": "dev-device-uuid-1234" },
+    { "key": "scraperKey", "value": "change_me" },
+    { "key": "authToken", "value": "" },
+    { "key": "districtId", "value": "" },
+    { "key": "entryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Healthcheck",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/healthcheck",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "healthcheck"]
+        }
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/request-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "request-otp"]
+            }
+          }
+        },
+        {
+          "name": "Verify OTP & Bind Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-device-id", "value": "{{deviceId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919876543210\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "verify-otp"]
+            }
+          }
+        },
+        {
+          "name": "Select Primary District",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"districtId\": \"{{districtId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/select-district",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "select-district"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Districts",
+      "item": [
+        {
+          "name": "List Districts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/districts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "districts"]
+            }
+          }
+        },
+        {
+          "name": "Get District Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/districts/{{districtId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "districts", "{{districtId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create District (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Central Delhi\",\n  \"state\": \"Delhi\",\n  \"code\": \"DL-CENTRAL\",\n  \"geometry\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [[[77.1, 28.6], [77.3, 28.6], [77.3, 28.7], [77.1, 28.7], [77.1, 28.6]]]\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/districts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "districts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entries",
+      "item": [
+        {
+          "name": "List Entries (Search & Filter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/entries?page=1&limit=10&claimedStatus=ongoing&search=hospital",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "entries"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "claimedStatus", "value": "ongoing" },
+                { "key": "search", "value": "hospital" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Entry Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/entries/{{entryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "entries", "{{entryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Entry (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"district\": \"{{districtId}}\",\n  \"title\": \"Construction of Multi-Specialty Civic Hospital\",\n  \"description\": \"100-bed hospital facility tender\",\n  \"category\": \"Healthcare\",\n  \"budgetAmount\": 45000000,\n  \"claimedStatus\": \"ongoing\",\n  \"sourceUrl\": \"https://example-gov-portal.in/tenders/001\",\n  \"tenderId\": \"TND-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/entries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "entries"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Voting (District-Locked)",
+      "item": [
+        {
+          "name": "Cast / Update Vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vote\": \"fulfilled\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/entries/{{entryId}}/vote",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "entries", "{{entryId}}", "vote"]
+            }
+          }
+        },
+        {
+          "name": "Get My Vote Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/entries/{{entryId}}/vote/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "entries", "{{entryId}}", "vote", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scraper & Admin",
+      "item": [
+        {
+          "name": "Push Scrape Batch (Scraper API)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-scraper-key", "value": "{{scraperKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"exampleSourceFixture\",\n  \"items\": [\n    {\n      \"tenderId\": \"TND-2026-DIST1-001\",\n      \"title\": \"Construction of Multi-Specialty Civic Health Center\",\n      \"category\": \"Healthcare\",\n      \"budgetAmount\": 45000000,\n      \"claimedStatus\": \"ongoing\",\n      \"districtName\": \"Central Delhi\",\n      \"sourceUrl\": \"https://example-gov-portal.in/tenders/001\",\n      \"sourceHash\": \"a1b2c3d4e5f67890123456789abcdef\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/scrape/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "scrape", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "List Staging Scrape Jobs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/scrape-jobs?status=pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "scrape-jobs"],
+              "query": [{ "key": "status", "value": "pending" }]
+            }
+          }
+        },
+        {
+          "name": "Approve Staged Item (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"districtId\": \"{{districtId}}\",\n  \"claimedStatusOverride\": \"ongoing\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/scrape-jobs/:jobId/approve-item/:itemId",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "scrape-jobs", ":jobId", "approve-item", ":itemId"]
+            }
+          }
+        },
+        {
+          "name": "Fraud Audit Flags (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/fraud-review",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "fraud-review"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

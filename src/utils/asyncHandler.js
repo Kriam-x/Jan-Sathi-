@@ -1,14 +1,7 @@
-const AsyncHandler = (RequestHandler) => {
-    return (req, res, next) => {
-        Promise
-            .resolve(RequestHandler(req, res, next))
-            .catch((error) => {
-                console.log("Error message:", error.message);
-                console.log("Error stack:", error.stack);
+const asyncHandler = (requestHandler) => {
+  return (req, res, next) => {
+    Promise.resolve(requestHandler(req, res, next)).catch((err) => next(err));
+  };
+};
 
-                next(error)
-            })
-    }
-}
-
-export { AsyncHandler }
+export { asyncHandler };

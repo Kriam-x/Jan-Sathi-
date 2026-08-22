@@ -1,0 +1,24 @@
+import { Router } from "express";
+import {
+  requestOtp,
+  verifyOtp,
+  selectDistrict,
+  getMe
+} from "../controllers/auth.controller.js";
+import {
+  requestOtpValidator,
+  verifyOtpValidator,
+  selectDistrictValidator
+} from "../validators/auth.validators.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validateDeviceBinding } from "../middlewares/deviceBinding.middleware.js";
+
+const router = Router();
+
+router.post("/request-otp", requestOtpValidator, validate, requestOtp);
+router.post("/verify-otp", verifyOtpValidator, validateDeviceBinding, validate, verifyOtp);
+router.post("/select-district", verifyJWT, selectDistrictValidator, validate, selectDistrict);
+router.get("/me", verifyJWT, getMe);
+
+export default router;
