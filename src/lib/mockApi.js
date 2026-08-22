@@ -10,6 +10,7 @@
 import {
   MOCK_DISTRICTS,
   MOCK_ENTRIES,
+  MOCK_REPRESENTATIVES,
   MOCK_SCRAPE_JOBS,
   MOCK_USER,
   MOCK_VOTES,
@@ -22,6 +23,7 @@ const store = {
   entries: clone(MOCK_ENTRIES),
   votes: clone(MOCK_VOTES),
   scrapeJobs: clone(MOCK_SCRAPE_JOBS),
+  representatives: clone(MOCK_REPRESENTATIVES),
 };
 
 // Seed "my vote" on entries the demo user already voted on.
@@ -29,6 +31,7 @@ for (const vote of store.votes) {
   const entry = store.entries.find((e) => e.id === vote.entryId);
   if (entry) entry.myVote = vote.choice;
 }
+
 
 /* ---------------------------------------------------------------- demo flag */
 
