@@ -121,7 +121,7 @@ function EntryDetail() {
         </article>
 
         <aside>
-          <VoteWidget entry={entry} />
+          <VoteWidget entry={entry} grievanceUrl={district.data?.grievanceUrl} />
         </aside>
       </div>
     </div>
