@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as DistrictSlugRouteImport } from './routes/district.$slug'
+import { Route as EntriesIdRouteImport } from './routes/entries.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const DistrictSlugRoute = DistrictSlugRouteImport.update({
   path: '/district/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntriesIdRoute = EntriesIdRouteImport.update({
+  id: '/entries/$id',
+  path: '/entries/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/district/$slug': typeof DistrictSlugRoute
+  '/entries/$id': typeof EntriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/map' | '/district/$slug'
+  fullPaths: '/' | '/map' | '/district/$slug' | '/entries/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/map' | '/district/$slug'
-  id: '__root__' | '/' | '/map' | '/district/$slug'
+  to: '/' | '/map' | '/district/$slug' | '/entries/$id'
+  id: '__root__' | '/' | '/map' | '/district/$slug' | '/entries/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapRoute: typeof MapRoute
   DistrictSlugRoute: typeof DistrictSlugRoute
+  EntriesIdRoute: typeof EntriesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DistrictSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entries/$id': {
+      id: '/entries/$id'
+      path: '/entries/$id'
+      fullPath: '/entries/$id'
+      preLoaderRoute: typeof EntriesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapRoute: MapRoute,
   DistrictSlugRoute: DistrictSlugRoute,
+  EntriesIdRoute: EntriesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
