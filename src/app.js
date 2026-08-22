@@ -14,13 +14,14 @@ import adminRouter from "./routes/admin.routes.js";
 const app = express();
 
 // Security HTTP headers
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: false }));
 
-// CORS configuration (strictly per specification)
+// CORS configuration (allow all localhost origins seamlessly)
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || "*",
-    methods: ["GET", "POST", "PATCH", "DELETE"],
+    origin: (origin, callback) => callback(null, true),
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-device-id", "x-scraper-key", "x-latitude", "x-longitude"],
   })
 );

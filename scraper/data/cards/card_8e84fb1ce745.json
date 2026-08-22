@@ -1,0 +1,50 @@
+{
+  "id": "card_8e84fb1ce745",
+  "title": "Real time Air Quality Index from various locations",
+  "category": "Civic & Public Affairs",
+  "source": "data.gov.in",
+  "sourceUrl": "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69",
+  "ingestionType": "datagov_api",
+  "summary": [
+    "Tracks detailed metrics across major public entities: India - Bihar - Motihari - Gandak Colony, Motihari - BSPCB - OZONE (latitude: 26.63086, longitude: 84.90051, min_value: 56, max_value: 58, avg_value: 57); India - Bihar - Munger - Town Hall, Munger - BSPCB - PM10 (latitude: 25.376776, longitude: 86.471523, min_value: 9, max_value: 103, avg_value: 53); India - Bihar - Munger - Town Hall, Munger - BSPCB - NO2 (latitude: 25.376776, longitude: 86.471523, min_value: 11, max_value: 13, avg_value: 12).",
+    "Published by government authorities to ensure civic transparency, resource allocation, and accountability."
+  ],
+  "keyMetrics": [
+    {
+      "label": "Total Records in Dataset",
+      "value": "3542"
+    },
+    {
+      "label": "Sample LATITUDE",
+      "value": "26.63086"
+    }
+  ],
+  "voting": {
+    "question": "Should local and regional authorities prioritize resource allocation and operational policy updates based on these Real time Air Quality Index from various locations findings?",
+    "options": [
+      {
+        "id": "support",
+        "label": "Support Implementation",
+        "description": "Approve policy and allocate resources"
+      },
+      {
+        "id": "oppose",
+        "label": "Oppose Implementation",
+        "description": "Do not prioritize or reallocate elsewhere"
+      },
+      {
+        "id": "amend",
+        "label": "Needs Public Amendment",
+        "description": "Requires revision or additional local feedback"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support": 0,
+      "oppose": 0,
+      "amend": 0
+    }
+  },
+  "createdAt": "2026-08-22T21:15:33.256Z",
+  "status": "ready_for_review"
+}

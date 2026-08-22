@@ -1,0 +1,71 @@
+{
+  "id": "delhi_djb_water_east_south",
+  "title": "Delhi Jal Board: Underground Water Pipeline Replacement & Smart Flow Meters",
+  "category": "Water & Sanitation",
+  "district": "South & South-East Delhi",
+  "neighborhoods": [
+    "Kalkaji",
+    "Govindpuri",
+    "Sangam Vihar",
+    "Malviya Nagar",
+    "Okhla"
+  ],
+  "executingAgency": "Delhi Jal Board (DJB)",
+  "allocatedBudget": "₹ 38.8 Crore",
+  "timeline": "9 Months (Target: January 2027)",
+  "source": "DJB Clean Drinking Water Infrastructure Mission",
+  "sourceUrl": "https://delhijalboard.nic.in/schemes/pipeline-replacement-south-zone",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Replacing 45 km of corroded cast-iron drinking water pipes with leak-proof ductile iron pipes.",
+    "Deploying 120 ultrasonic pressure-monitoring sensors to eliminate sewage seepage into tap water lines.",
+    "Guaranteed minimum 4-hour pressurized clean tap water supply twice daily for over 85,000 households."
+  ],
+  "verifiableBySight": "Trenchless pipe laying work on secondary streets; new blue DJB valve chambers on street corners; increased tap water clarity and pressure.",
+  "keyMetrics": [
+    {
+      "label": "Pipeline Length Replaced",
+      "value": "45 KM"
+    },
+    {
+      "label": "Beneficiary Households",
+      "value": "85,000+"
+    },
+    {
+      "label": "Water Loss Reduction",
+      "value": "32% Target"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Kalkaji, Govindpuri, Sangam Vihar"
+    }
+  ],
+  "voting": {
+    "question": "Should Delhi Jal Board mandate automated SMS water quality test alerts sent directly to residents after every pipeline repair?",
+    "options": [
+      {
+        "id": "support_transparency",
+        "label": "Mandate SMS Quality Alerts",
+        "description": "Instant water purity score sent to mobile phones daily"
+      },
+      {
+        "id": "focus_infrastructure",
+        "label": "Focus purely on Speed",
+        "description": "Complete all pipe replacements first without alert overhead"
+      },
+      {
+        "id": "request_tanker_gps",
+        "label": "Include Tanker GPS Tracking",
+        "description": "Require live GPS tracking of drinking water tankers during work"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_transparency": 0,
+      "focus_infrastructure": 0,
+      "request_tanker_gps": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.640Z",
+  "status": "published_for_voting"
+}

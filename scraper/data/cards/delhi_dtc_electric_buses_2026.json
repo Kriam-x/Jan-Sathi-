@@ -1,0 +1,72 @@
+{
+  "id": "delhi_dtc_electric_buses_2026",
+  "title": "DTC: 400 New Low-Floor Air-Conditioned Electric Buses on High-Density Corridors",
+  "category": "Public Transit & Commute",
+  "district": "All Delhi Districts",
+  "neighborhoods": [
+    "Dwarka",
+    "Mehrauli",
+    "Anand Vihar",
+    "Nand Nagri",
+    "Karol Bagh",
+    "Nehru Place"
+  ],
+  "executingAgency": "Delhi Transport Corporation (DTC)",
+  "allocatedBudget": "₹ 140.0 Crore",
+  "timeline": "Phase 4 Rollout (Target: October 2026)",
+  "source": "Delhi EV Policy & Green Public Transit Mission",
+  "sourceUrl": "https://dtc.delhi.gov.in/schemes/phase4-electric-bus-induction",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Induction of 400 zero-tailpipe emission, quiet low-floor electric buses with wheelchair ramps.",
+    "Equipped with live CCTV cameras, panic buttons connected to Delhi Police command centers, and GPS ETA screens.",
+    "Frequency enhancement on 35 busy metro feeder and college routes with peak waiting times reduced to 7 minutes."
+  ],
+  "verifiableBySight": "Bright blue/green 100% Electric low-floor buses on roads; digital route destination boards; charging gantries at major depots.",
+  "keyMetrics": [
+    {
+      "label": "New Electric Buses",
+      "value": "400 Buses"
+    },
+    {
+      "label": "Routes Enhanced",
+      "value": "35 High-Density Routes"
+    },
+    {
+      "label": "CO2 Emissions Saved",
+      "value": "24,000 Tonnes/Yr"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Dwarka, Mehrauli, Anand Vihar"
+    }
+  ],
+  "voting": {
+    "question": "Should DTC dedicate exclusive peak-hour bus lanes on Outer Ring Road to guarantee electric buses move 30% faster than private cars?",
+    "options": [
+      {
+        "id": "support_bus_lanes",
+        "label": "Support Dedicated Bus Lanes",
+        "description": "Enforce bus priority lanes with camera monitoring"
+      },
+      {
+        "id": "oppose_lane_restriction",
+        "label": "Keep Mixed Traffic",
+        "description": "Avoid restricting car/bike lanes on crowded corridors"
+      },
+      {
+        "id": "expand_last_mile",
+        "label": "Focus on Metro E-Rickshaws",
+        "description": "Prioritize feeder e-rickshaws and mini-vans instead"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_bus_lanes": 0,
+      "oppose_lane_restriction": 0,
+      "expand_last_mile": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.643Z",
+  "status": "published_for_voting"
+}

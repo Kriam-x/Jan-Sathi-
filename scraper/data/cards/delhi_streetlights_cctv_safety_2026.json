@@ -1,0 +1,72 @@
+{
+  "id": "delhi_streetlights_cctv_safety_2026",
+  "title": "Discoms & PWD: Smart LED Streetlighting & 3,500 Neighborhood Safety CCTV Cameras",
+  "category": "Public Safety & Lighting",
+  "district": "South, West & North-East Delhi",
+  "neighborhoods": [
+    "Seelampur",
+    "Shahdara",
+    "Uttam Nagar",
+    "Saket",
+    "Kotla Mubarakpur",
+    "Mahipalpur"
+  ],
+  "executingAgency": "PWD Delhi & BSES / TPDDL Discoms",
+  "allocatedBudget": "₹ 41.2 Crore",
+  "timeline": "8 Months (Target: December 2026)",
+  "source": "Delhi Safe City Public Lighting Project",
+  "sourceUrl": "https://delhi.gov.in/schemes/safe-city-smart-lighting-cctv",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Eliminating 420 identified dark spots with energy-efficient 90W smart LED streetlights with automated auto-dimming.",
+    "Installation of 3,500 night-vision HD CCTV cameras with feed access provided to local resident welfare associations (RWAs).",
+    "SOS panic call buttons on key streetlight poles near bus stops and metro station entry gates."
+  ],
+  "verifiableBySight": "White, uniform LED road illumination replacing dim yellow sodium lamps; visible dome CCTV cameras on utility poles at colony gates.",
+  "keyMetrics": [
+    {
+      "label": "Dark Spots Eliminated",
+      "value": "420 Stretches"
+    },
+    {
+      "label": "HD CCTV Cameras Installed",
+      "value": "3,500 Units"
+    },
+    {
+      "label": "Energy Consumption Saved",
+      "value": "45% Saved"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Seelampur, Shahdara, Uttam Nagar"
+    }
+  ],
+  "voting": {
+    "question": "Should local RWA representatives have direct dashboard access to report malfunctioning streetlights with an SLA of 24-hour repair?",
+    "options": [
+      {
+        "id": "support_rwa_dashboard",
+        "label": "Support 24-Hour RWA SLA",
+        "description": "Guaranteed automated penalty if streetlight is not fixed within 24 hours"
+      },
+      {
+        "id": "standard_helpline",
+        "label": "Use Central 1912 Helpline",
+        "description": "Continue routing through central Discom helpline numbers"
+      },
+      {
+        "id": "expand_solar_lights",
+        "label": "Prioritize Solar Poles",
+        "description": "Convert all park and alley lights to standalone solar battery units"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_rwa_dashboard": 0,
+      "standard_helpline": 0,
+      "expand_solar_lights": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.647Z",
+  "status": "published_for_voting"
+}

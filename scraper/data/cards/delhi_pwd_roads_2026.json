@@ -1,0 +1,71 @@
+{
+  "id": "delhi_pwd_roads_2026",
+  "title": "PWD Delhi: Arterial Road Resurfacing & Pothole Elimination on Vikas Marg & Ring Road",
+  "category": "Infrastructure & Transport",
+  "district": "East & Central Delhi",
+  "neighborhoods": [
+    "Laxmi Nagar",
+    "ITO",
+    "Preet Vihar",
+    "Ashram Chowk",
+    "Lajpat Nagar"
+  ],
+  "executingAgency": "Public Works Department (PWD Delhi)",
+  "allocatedBudget": "₹ 52.4 Crore",
+  "timeline": "6 Months (Target: November 2026)",
+  "source": "Delhi State Public Works Tenders & Budget Allocation",
+  "sourceUrl": "https://pwddelhi.gov.in/tenders/road-resurfacing-package-east-central",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Complete milling and relaying of 38.5 km of damaged arterial road stretches with high-durability polymer bitumen.",
+    "Installation of new retro-reflective road signs and thermoplastic lane markings for night visibility.",
+    "Fixing 14 major waterlogging-prone depression points before the monsoon season."
+  ],
+  "verifiableBySight": "Asphalt leveling machinery active during 11 PM–5 AM; fresh dark asphalt with crisp yellow/white lane stripes and raised zebra crossings.",
+  "keyMetrics": [
+    {
+      "label": "Road Length Resurfaced",
+      "value": "38.5 KM"
+    },
+    {
+      "label": "Allocated Budget",
+      "value": "₹ 52.4 Cr"
+    },
+    {
+      "label": "Target Blackspots Fixed",
+      "value": "14 Junctions"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Laxmi Nagar, ITO, Preet Vihar"
+    }
+  ],
+  "voting": {
+    "question": "Should PWD prioritize 100% night-time execution (11 PM - 5 AM) with acoustic noise barriers to avoid daytime traffic jams?",
+    "options": [
+      {
+        "id": "support_night",
+        "label": "Support Night-Only Work",
+        "description": "Fast-tracks completion and prevents daytime traffic congestion"
+      },
+      {
+        "id": "support_phased",
+        "label": "Support Standard Phased Work",
+        "description": "Standard daytime & evening rotation with lane diversions"
+      },
+      {
+        "id": "need_monitoring",
+        "label": "Needs Ward Citizen Committee",
+        "description": "Form local resident monitoring group to inspect asphalt thickness"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_night": 0,
+      "support_phased": 0,
+      "need_monitoring": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.638Z",
+  "status": "published_for_voting"
+}

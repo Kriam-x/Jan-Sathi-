@@ -38,6 +38,9 @@ export const queryEntryValidator = [
     .optional()
     .isIn(["datePublished", "createdAt", "budgetAmount", "totalVotes", "title"])
     .withMessage("sortBy must be one of: datePublished, createdAt, budgetAmount, totalVotes, title"),
+  query("sort")
+    .optional()
+    .trim(),
   query("sortOrder")
     .optional()
     .isIn(["desc", "asc", "-1", "1"])

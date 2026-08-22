@@ -132,17 +132,17 @@ export const getEntries = asyncHandler(async (req, res) => {
     if (String(district).match(/^[0-9a-fA-F]{24}$/)) {
       filter.district = district;
     } else {
+      const cleanName = String(district).replace(/-/g, " ");
       const distObj = await District.findOne({
         $or: [
           { code: String(district).toUpperCase() },
-          { name: { $regex: new RegExp(`^${district}$`, "i") } }
+          { code: `DL-${String(district).replace(/^dl-/i, "").toUpperCase()}` },
+          { name: { $regex: new RegExp(cleanName, "i") } },
+          { name: { $regex: new RegExp(String(district).replace(/-/g, ".*"), "i") } }
         ]
       });
       if (distObj) {
         filter.district = distObj._id;
-      } else {
-        // Unmatched district string -> force 0 results
-        filter.district = new mongoose.Types.ObjectId();
       }
     }
   }
@@ -187,8 +187,17 @@ export const getEntries = asyncHandler(async (req, res) => {
 
   // Compute sorting map
   const sortMap = {};
-  const sortDirection = sortOrder === "asc" || sortOrder === "1" ? 1 : -1;
-  const actualSortBy = sortBy === "totalVotes" ? "voteSummary.totalVotes" : sortBy;
+  let sortDirection = sortOrder === "asc" || sortOrder === "1" ? 1 : -1;
+  let actualSortBy = sortBy === "totalVotes" ? "voteSummary.totalVotes" : sortBy;
+
+  if (req.query.sort === "oldest") {
+    actualSortBy = "datePublished";
+    sortDirection = 1;
+  } else if (req.query.sort === "newest") {
+    actualSortBy = "datePublished";
+    sortDirection = -1;
+  }
+
   sortMap[actualSortBy] = sortDirection;
 
   const [rawEntries, totalEntries] = await Promise.all([
@@ -211,14 +220,22 @@ export const getEntries = asyncHandler(async (req, res) => {
     });
   }
 
-  // Map userVote status onto entry items
+  // Map userVote status onto entry items with frontend compatibility fields
   const entries = rawEntries.map((entry) => {
     const userVoteChoice = userVotesMap[entry._id.toString()] || null;
+    const distName = entry.district?.name || "Central Delhi";
+    const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-central";
     return {
       ...entry,
+      id: entry._id.toString(),
+      summary: entry.description,
+      districtName: distName,
+      districtSlug: distSlug,
+      district: distName,
+      promisedAt: entry.datePublished || entry.createdAt,
       hasVoted: !!userVoteChoice,
       userVote: userVoteChoice,
-      tally: entry.voteSummary
+      tally: entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0 }
     };
   });
 
@@ -288,16 +305,27 @@ export const getEntryById = asyncHandler(async (req, res) => {
     lockReason = "Authentication required to cast a vote.";
   }
 
+  const distName = entry.district?.name || "Central Delhi";
+  const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-central";
+
+  const mappedEntry = {
+    ...entry,
+    id: entry._id.toString(),
+    summary: entry.description,
+    districtName: distName,
+    districtSlug: distSlug,
+    district: distName,
+    promisedAt: entry.datePublished || entry.createdAt,
+    hasVoted: !!userVote,
+    userVote,
+    tally: entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0 }
+  };
+
   return res.status(200).json(
     new ApiResponse(
       200,
       {
-        entry: {
-          ...entry,
-          hasVoted: !!userVote,
-          userVote,
-          tally: entry.voteSummary
-        },
+        entry: mappedEntry,
         userVote,
         hasVoted: !!userVote,
         canVote,

@@ -6,14 +6,21 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
+    "dev": "node server.js",
+    "dev:frontend": "npm run dev --prefix frontEnd",
     "seed": "node seed.js",
-    "scraper": "node scraper/index.js"
+    "scrape": "node scraper/test.js",
+    "seed:delhi": "node scraper/seedDelhi.js",
+    "sync:mongo": "node scraper/syncDirect.js",
+    "refresh:delhi": "node scraper/refreshDelhi.js",
+    "refresh:delhi:live": "node scraper/refreshDelhi.js --live"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@swytchcode/runtime": "^1.1.6",
     "axios": "^1.19.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
@@ -24,6 +31,9 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.5.0",
-    "mongoose": "^9.9.3"
+    "mongoose": "^9.9.3",
+    "swytchcode": "^2.20.15",
+    "xlsx": "^0.18.5",
+    "zod": "^4.4.3"
   }
 }

@@ -1,77 +1,65 @@
-/**
- * Official Mumbai Slum Improvement Board (MHADA) e-Tender Notice Data Source.
- * Ref. No. EE/City/MSIB / e-tender / 20 / 2026-27
- * Extracted from e-Tender Notice published on 21.08.2026 (Portal: mahatenders.gov.in).
- */
-export const fetchRawSourceItems = async () => {
-  console.log("[SCRAPER] Extracting official MHADA Mumbai Slum Improvement Board e-Tender records...");
+import { scrapeUrl } from "../index.js";
 
-  return [
-    {
-      tenderId: "EE/City/MSIB/2026-27/01",
-      title: "Providing And Fixing Children's Playing Equipments at Prakash Cotton, Near Mhada Building, Shankarrao Naram Path, Worli",
-      description: "Providing and fixing children's playing equipments at Prakash Cotton, Near Mhada Building, Shankarrao Naram Path, Worli under Mumbai Slum Improvement Board (MHADA).",
-      category: "Infrastructure & Parks",
-      rawBudgetText: "₹21,09,705",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    },
-    {
-      tenderId: "EE/City/MSIB/2026-27/02",
-      title: "Construction Of Samaj Mandir at Near Mukesh Mill Compound, N.A. Sawant Marg, Colaba",
-      description: "Construction of Samaj Mandir facility at Near Mukesh Mill Compound, N.A. Sawant Marg, Colaba, Mumbai.",
-      category: "Community Facilities",
-      rawBudgetText: "₹16,87,764",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    },
-    {
-      tenderId: "EE/City/MSIB/2026-27/03",
-      title: "Construction Of Toilet And Drainage Line at Gunvant Chandulal Chawl, Tardeo, Tulsiwadi, Mumbai",
-      description: "Construction of public toilet block and drainage pipeline at Gunvant Chandulal Chawl, Tardeo, Tulsiwadi, Mumbai.",
-      category: "Sanitation & Drainage",
-      rawBudgetText: "₹25,21,008",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    },
-    {
-      tenderId: "EE/City/MSIB/2026-27/04",
-      title: "Construction Of Open Sabhagruha at Sadashiv Street, Cross Lane, Girgaon",
-      description: "Construction of open community Sabhagruha at Sadashiv Street, Cross Lane, Girgaon, Mumbai.",
-      category: "Community Facilities",
-      rawBudgetText: "₹21,09,705",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    },
-    {
-      tenderId: "EE/City/MSIB/2026-27/05",
-      title: "Construction Of Student's Bus Stand Near Mangalwadi Naka, J.S.S. Road, Girgaon, Mumbai",
-      description: "Construction of dedicated student's transit bus stand shelter near Mangalwadi Naka, J.S.S. Road, Girgaon, Mumbai.",
-      category: "Transport & Transit",
-      rawBudgetText: "₹14,34,599",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    },
-    {
-      tenderId: "EE/City/MSIB/2026-27/06",
-      title: "Repairs Of Drainage Line, Fixing Ladikaran, Beautification In Premises at Chandraprabha derasar, Rajaram Mohan Roy Road, Girgaon, Mumbai",
-      description: "Repairs of drainage line, paver block installation (Ladikaran), and urban beautification in premises at Chandraprabha Derasar, Rajaram Mohan Roy Road, Girgaon, Mumbai.",
-      category: "Infrastructure & Drainage",
-      rawBudgetText: "₹12,65,823",
-      rawStatusText: "Sanctioned - Tender Published",
-      districtName: "Mumbai City",
-      sourceUrl: "https://mahatenders.gov.in",
-      datePublished: "2026-08-21T13:00:00.000Z"
-    }
-  ];
-};
+/**
+ * Scrapes and extracts structured metadata and links from a Data.gov.in resource page using Firecrawl.
+ * 
+ * @param {string} [url] - Target data.gov.in resource URL.
+ * @returns {Promise<Object>} Structured resource information.
+ */
+export async function scrapeDataGovResource(url = "https://www.data.gov.in/resource/monthly-crude-oil-processed-refineries") {
+    console.log(`[Firecrawl] Scraping data.gov.in resource: ${url}...`);
+
+    const result = await scrapeUrl(url, {
+        formats: ["markdown", "links"]
+    });
+
+    const markdown = result.data?.data?.markdown || "";
+    const metadata = result.data?.data?.metadata || {};
+    const links = result.data?.data?.links || [];
+
+    // Parse key fields from the scraped markdown
+    const titleMatch = markdown.match(/##\s+([^\n!]+)/);
+    const catalogMatch = markdown.match(/Catalog\s*:\s*\[\*\*([^*]+)\*\*\]\(([^)]+)\)/);
+    const downloadsMatch = markdown.match(/Download:\s*\*\*([^*]+)\*\*/);
+    const viewsMatch = markdown.match(/Views:\s*\*\*([^*]+)\*\*/);
+    const publishedMatch = markdown.match(/Published On:\s*\*\*([^*]+)\*\*/);
+    const updatedMatch = markdown.match(/Updated On\s*\*\*([^*]+)\*\*/);
+    const ministryMatch = markdown.match(/Ministry \/ State \/ Department \[([^\]]+)\]/);
+
+    const parsedData = {
+        title: titleMatch ? titleMatch[1].trim() : metadata.title || "Monthly Crude Oil Processed by Refineries",
+        catalog: catalogMatch ? { name: catalogMatch[1], url: catalogMatch[2] } : null,
+        stats: {
+            downloads: downloadsMatch ? downloadsMatch[1] : "N/A",
+            views: viewsMatch ? viewsMatch[1] : "N/A",
+            publishedOn: publishedMatch ? publishedMatch[1] : "N/A",
+            updatedOn: updatedMatch ? updatedMatch[1] : "N/A"
+        },
+        department: ministryMatch ? ministryMatch[1] : "Ministry of Petroleum and Natural Gas, PPAC",
+        relatedLinks: links.filter(link => 
+            link.includes("data.gov.in") || link.includes("ppac.gov.in")
+        ),
+        rawMarkdown: markdown
+    };
+
+    return parsedData;
+}
+
+// Runnable directly via `node scraper/sources/exampleSource.js`
+if (import.meta.url === `file://${process.argv[1]}`) {
+    scrapeDataGovResource()
+        .then((data) => {
+            console.log("\n=== Extracted Data.gov.in Resource Information ===");
+            console.log("Title:      ", data.title);
+            console.log("Department: ", data.department);
+            console.log("Downloads:  ", data.stats.downloads);
+            console.log("Views:      ", data.stats.views);
+            console.log("Updated On: ", data.stats.updatedOn);
+            console.log("Catalog:    ", data.catalog?.name, `(${data.catalog?.url})`);
+            console.log("\nRelated Links (Sample):");
+            data.relatedLinks.slice(0, 5).forEach(l => console.log(" -", l));
+        })
+        .catch(console.error);
+}
+
+export default scrapeDataGovResource;

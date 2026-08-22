@@ -1,4 +1,12 @@
 import mongoose from "mongoose";
+import dns from "node:dns";
+
+// Fix for Node.js ESERVFAIL / ETIMEOUT on MongoDB Atlas SRV connection strings
+try {
+  dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
+} catch (e) {
+  // Ignore if custom DNS cannot be set
+}
 
 const connectDB = async () => {
   try {

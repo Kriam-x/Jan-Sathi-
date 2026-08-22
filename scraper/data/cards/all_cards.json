@@ -1,0 +1,657 @@
+[
+  {
+    "id": "delhi_mohalla_clinics_upgrade_2026",
+    "title": "Delhi Health Dept: Mohalla Clinics Diagnostic Upgrade & 212 Free Medicines Guarantee",
+    "category": "Public Health & Healthcare",
+    "district": "All Delhi Districts",
+    "neighborhoods": [
+      "Trilokpuri",
+      "Mangolpuri",
+      "Kondli",
+      "Burari",
+      "Mustafabad",
+      "Chhatarpur"
+    ],
+    "executingAgency": "Directorate General of Health Services (DGHS Delhi)",
+    "allocatedBudget": "₹ 31.0 Crore",
+    "timeline": "Immediate Implementation",
+    "source": "Delhi Urban Primary Health Network",
+    "sourceUrl": "https://health.delhigovt.nic.in/schemes/aam-aadmi-mohalla-clinics",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Upgrading 520 neighborhood Mohalla Clinics with automated digital blood test analyzers providing results in 15 minutes.",
+      "Guaranteed stock of 212 essential medicines for chronic ailments (diabetes, hypertension, fever, pediatric care) free of cost.",
+      "Deployment of digital queue management screens and online appointment tokens via WhatsApp."
+    ],
+    "verifiableBySight": "Air-conditioned portacabin clinics open 8 AM–2 PM; computerized token displays; on-site digital lab testing counters.",
+    "keyMetrics": [
+      {
+        "label": "Clinics Upgraded",
+        "value": "520 Clinics"
+      },
+      {
+        "label": "Free Essential Medicines",
+        "value": "212 Formulations"
+      },
+      {
+        "label": "Daily Patients Treated",
+        "value": "65,000+ Citizens"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Trilokpuri, Mangolpuri, Kondli"
+      }
+    ],
+    "voting": {
+      "question": "Should Mohalla Clinics introduce evening shifts (4 PM - 8 PM) in working-class neighborhoods to serve daily wage workers after work hours?",
+      "options": [
+        {
+          "id": "support_evening_shifts",
+          "label": "Support Evening Shift",
+          "description": "Enables working citizens to consult doctors without taking leave"
+        },
+        {
+          "id": "keep_morning_only",
+          "label": "Retain Morning Hours",
+          "description": "Keep standard 8 AM - 2 PM shift to optimize healthcare staff"
+        },
+        {
+          "id": "weekend_specialist_clinics",
+          "label": "Add Weekend Specialist Visits",
+          "description": "Introduce visiting pediatricians and gynecologists on Sundays"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_evening_shifts": 0,
+        "keep_morning_only": 0,
+        "weekend_specialist_clinics": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.649Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2ddedb2a934475aafdaf"
+  },
+  {
+    "id": "delhi_streetlights_cctv_safety_2026",
+    "title": "Discoms & PWD: Smart LED Streetlighting & 3,500 Neighborhood Safety CCTV Cameras",
+    "category": "Public Safety & Lighting",
+    "district": "South, West & North-East Delhi",
+    "neighborhoods": [
+      "Seelampur",
+      "Shahdara",
+      "Uttam Nagar",
+      "Saket",
+      "Kotla Mubarakpur",
+      "Mahipalpur"
+    ],
+    "executingAgency": "PWD Delhi & BSES / TPDDL Discoms",
+    "allocatedBudget": "₹ 41.2 Crore",
+    "timeline": "8 Months (Target: December 2026)",
+    "source": "Delhi Safe City Public Lighting Project",
+    "sourceUrl": "https://delhi.gov.in/schemes/safe-city-smart-lighting-cctv",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Eliminating 420 identified dark spots with energy-efficient 90W smart LED streetlights with automated auto-dimming.",
+      "Installation of 3,500 night-vision HD CCTV cameras with feed access provided to local resident welfare associations (RWAs).",
+      "SOS panic call buttons on key streetlight poles near bus stops and metro station entry gates."
+    ],
+    "verifiableBySight": "White, uniform LED road illumination replacing dim yellow sodium lamps; visible dome CCTV cameras on utility poles at colony gates.",
+    "keyMetrics": [
+      {
+        "label": "Dark Spots Eliminated",
+        "value": "420 Stretches"
+      },
+      {
+        "label": "HD CCTV Cameras Installed",
+        "value": "3,500 Units"
+      },
+      {
+        "label": "Energy Consumption Saved",
+        "value": "45% Saved"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Seelampur, Shahdara, Uttam Nagar"
+      }
+    ],
+    "voting": {
+      "question": "Should local RWA representatives have direct dashboard access to report malfunctioning streetlights with an SLA of 24-hour repair?",
+      "options": [
+        {
+          "id": "support_rwa_dashboard",
+          "label": "Support 24-Hour RWA SLA",
+          "description": "Guaranteed automated penalty if streetlight is not fixed within 24 hours"
+        },
+        {
+          "id": "standard_helpline",
+          "label": "Use Central 1912 Helpline",
+          "description": "Continue routing through central Discom helpline numbers"
+        },
+        {
+          "id": "expand_solar_lights",
+          "label": "Prioritize Solar Poles",
+          "description": "Convert all park and alley lights to standalone solar battery units"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_rwa_dashboard": 0,
+        "standard_helpline": 0,
+        "expand_solar_lights": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.647Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2ddfdb2a934475aafdb0"
+  },
+  {
+    "id": "delhi_dpcc_smog_winter_action_2026",
+    "title": "DPCC: Ward-Level Anti-Smog Water Cannons & Drone Construction Dust Monitoring",
+    "category": "Air Quality & Environment",
+    "district": "North-West & South-West Delhi",
+    "neighborhoods": [
+      "Anand Vihar",
+      "Jahangirpuri",
+      "Bawana",
+      "Mundka",
+      "Wazirpur",
+      "Narela"
+    ],
+    "executingAgency": "Delhi Pollution Control Committee (DPCC)",
+    "allocatedBudget": "₹ 34.0 Crore",
+    "timeline": "Winter Preparedness (Target: September 2026)",
+    "source": "Winter Air Quality Management Plan",
+    "sourceUrl": "https://dpcc.delhigovt.nic.in/air-quality/winter-anti-pollution-drive",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Stationing 75 truck-mounted anti-smog mist guns across the 13 major pollution hotspot zones.",
+      "Real-time sensor-based dust suppression at all construction sites over 500 sq meters.",
+      "24/7 automated drone surveillance to detect illegal open garbage burning and unpaved shoulder dust."
+    ],
+    "verifiableBySight": "Fine mist cannons operating on major central verges; green dust containment nets on construction sites; DPCC mobile test vans.",
+    "keyMetrics": [
+      {
+        "label": "Anti-Smog Cannons",
+        "value": "75 Units"
+      },
+      {
+        "label": "Pollution Hotspots Covered",
+        "value": "13 Hotspots"
+      },
+      {
+        "label": "Sensor-Equipped Sites",
+        "value": "320 Sites"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Anand Vihar, Jahangirpuri, Bawana"
+      }
+    ],
+    "voting": {
+      "question": "Should the civic administration impose a temporary mandatory work-from-home advisory for non-essential offices during peak 'Severe' AQI days?",
+      "options": [
+        {
+          "id": "support_wfh",
+          "label": "Support Mandatory WFH",
+          "description": "Reduces vehicular traffic and protects citizen health during toxic spikes"
+        },
+        {
+          "id": "voluntary_wfh",
+          "label": "Keep Advisory Voluntary",
+          "description": "Allow individual businesses to decide without state mandate"
+        },
+        {
+          "id": "focus_industrial",
+          "label": "Focus on Industrial Hotspots",
+          "description": "Enforce stricter industrial and heavy vehicle entry curbs instead"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_wfh": 0,
+        "voluntary_wfh": 0,
+        "focus_industrial": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.645Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2ddfdb2a934475aafdb1"
+  },
+  {
+    "id": "delhi_dtc_electric_buses_2026",
+    "title": "DTC: 400 New Low-Floor Air-Conditioned Electric Buses on High-Density Corridors",
+    "category": "Public Transit & Commute",
+    "district": "All Delhi Districts",
+    "neighborhoods": [
+      "Dwarka",
+      "Mehrauli",
+      "Anand Vihar",
+      "Nand Nagri",
+      "Karol Bagh",
+      "Nehru Place"
+    ],
+    "executingAgency": "Delhi Transport Corporation (DTC)",
+    "allocatedBudget": "₹ 140.0 Crore",
+    "timeline": "Phase 4 Rollout (Target: October 2026)",
+    "source": "Delhi EV Policy & Green Public Transit Mission",
+    "sourceUrl": "https://dtc.delhi.gov.in/schemes/phase4-electric-bus-induction",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Induction of 400 zero-tailpipe emission, quiet low-floor electric buses with wheelchair ramps.",
+      "Equipped with live CCTV cameras, panic buttons connected to Delhi Police command centers, and GPS ETA screens.",
+      "Frequency enhancement on 35 busy metro feeder and college routes with peak waiting times reduced to 7 minutes."
+    ],
+    "verifiableBySight": "Bright blue/green 100% Electric low-floor buses on roads; digital route destination boards; charging gantries at major depots.",
+    "keyMetrics": [
+      {
+        "label": "New Electric Buses",
+        "value": "400 Buses"
+      },
+      {
+        "label": "Routes Enhanced",
+        "value": "35 High-Density Routes"
+      },
+      {
+        "label": "CO2 Emissions Saved",
+        "value": "24,000 Tonnes/Yr"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Dwarka, Mehrauli, Anand Vihar"
+      }
+    ],
+    "voting": {
+      "question": "Should DTC dedicate exclusive peak-hour bus lanes on Outer Ring Road to guarantee electric buses move 30% faster than private cars?",
+      "options": [
+        {
+          "id": "support_bus_lanes",
+          "label": "Support Dedicated Bus Lanes",
+          "description": "Enforce bus priority lanes with camera monitoring"
+        },
+        {
+          "id": "oppose_lane_restriction",
+          "label": "Keep Mixed Traffic",
+          "description": "Avoid restricting car/bike lanes on crowded corridors"
+        },
+        {
+          "id": "expand_last_mile",
+          "label": "Focus on Metro E-Rickshaws",
+          "description": "Prioritize feeder e-rickshaws and mini-vans instead"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_bus_lanes": 0,
+        "oppose_lane_restriction": 0,
+        "expand_last_mile": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.643Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2de0db2a934475aafdb2"
+  },
+  {
+    "id": "delhi_mcd_waste_sanitation_2026",
+    "title": "MCD: 100% Mechanized Waste Sweeping & Zero-Litter Colony Pilot",
+    "category": "Cleanliness & Waste",
+    "district": "North & West Delhi",
+    "neighborhoods": [
+      "Rohini Sector 7-15",
+      "Pitampura",
+      "Janakpuri",
+      "Rajouri Garden",
+      "Paschim Vihar"
+    ],
+    "executingAgency": "Municipal Corporation of Delhi (MCD)",
+    "allocatedBudget": "₹ 27.5 Crore",
+    "timeline": "Ongoing 12-Month Pilot",
+    "source": "MCD Swachh Delhi Operational Directive",
+    "sourceUrl": "https://mcdonline.nic.in/sanitation/mechanized-sweeping-pilot-west-north",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Deployment of 45 electric compact road sweepers for daily dust removal on internal colony roads.",
+      "Transition to mandatory 2-bin (Green for wet, Blue for dry) segregated door-to-door garbage collection with RFID-tagged bins.",
+      "Elimination of 28 open garbage dumps (Dalao points) into beautified green public spaces."
+    ],
+    "verifiableBySight": "Daily 6 AM electric sweeping machines; removal of open roadside garbage piles; newly installed dual color-coded bins at park gates.",
+    "keyMetrics": [
+      {
+        "label": "Electric Sweepers Deployed",
+        "value": "45 Units"
+      },
+      {
+        "label": "Open Dumps Eliminated",
+        "value": "28 Points"
+      },
+      {
+        "label": "Daily Dust Collected",
+        "value": "18.5 Tonnes"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Rohini Sector 7-15, Pitampura, Janakpuri"
+      }
+    ],
+    "voting": {
+      "question": "Should MCD impose spot penalties for commercial shops failing to maintain dual segregated dustbins in market complexes?",
+      "options": [
+        {
+          "id": "support_penalties",
+          "label": "Support Strict Penalties",
+          "description": "Fines for repeat violators to keep market streets spotless"
+        },
+        {
+          "id": "support_incentives",
+          "label": "Use Rating Incentives",
+          "description": "Publicly recognize and reward the cleanest market associations"
+        },
+        {
+          "id": "increase_bins",
+          "label": "Provide More Public Bins",
+          "description": "MCD should install 50% more bins before issuing fines"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_penalties": 0,
+        "support_incentives": 0,
+        "increase_bins": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.642Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2de0db2a934475aafdb3"
+  },
+  {
+    "id": "delhi_djb_water_east_south",
+    "title": "Delhi Jal Board: Underground Water Pipeline Replacement & Smart Flow Meters",
+    "category": "Water & Sanitation",
+    "district": "South & South-East Delhi",
+    "neighborhoods": [
+      "Kalkaji",
+      "Govindpuri",
+      "Sangam Vihar",
+      "Malviya Nagar",
+      "Okhla"
+    ],
+    "executingAgency": "Delhi Jal Board (DJB)",
+    "allocatedBudget": "₹ 38.8 Crore",
+    "timeline": "9 Months (Target: January 2027)",
+    "source": "DJB Clean Drinking Water Infrastructure Mission",
+    "sourceUrl": "https://delhijalboard.nic.in/schemes/pipeline-replacement-south-zone",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Replacing 45 km of corroded cast-iron drinking water pipes with leak-proof ductile iron pipes.",
+      "Deploying 120 ultrasonic pressure-monitoring sensors to eliminate sewage seepage into tap water lines.",
+      "Guaranteed minimum 4-hour pressurized clean tap water supply twice daily for over 85,000 households."
+    ],
+    "verifiableBySight": "Trenchless pipe laying work on secondary streets; new blue DJB valve chambers on street corners; increased tap water clarity and pressure.",
+    "keyMetrics": [
+      {
+        "label": "Pipeline Length Replaced",
+        "value": "45 KM"
+      },
+      {
+        "label": "Beneficiary Households",
+        "value": "85,000+"
+      },
+      {
+        "label": "Water Loss Reduction",
+        "value": "32% Target"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Kalkaji, Govindpuri, Sangam Vihar"
+      }
+    ],
+    "voting": {
+      "question": "Should Delhi Jal Board mandate automated SMS water quality test alerts sent directly to residents after every pipeline repair?",
+      "options": [
+        {
+          "id": "support_transparency",
+          "label": "Mandate SMS Quality Alerts",
+          "description": "Instant water purity score sent to mobile phones daily"
+        },
+        {
+          "id": "focus_infrastructure",
+          "label": "Focus purely on Speed",
+          "description": "Complete all pipe replacements first without alert overhead"
+        },
+        {
+          "id": "request_tanker_gps",
+          "label": "Include Tanker GPS Tracking",
+          "description": "Require live GPS tracking of drinking water tankers during work"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_transparency": 0,
+        "focus_infrastructure": 0,
+        "request_tanker_gps": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.640Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2de0db2a934475aafdb4"
+  },
+  {
+    "id": "delhi_pwd_roads_2026",
+    "title": "PWD Delhi: Arterial Road Resurfacing & Pothole Elimination on Vikas Marg & Ring Road",
+    "category": "Infrastructure & Transport",
+    "district": "East & Central Delhi",
+    "neighborhoods": [
+      "Laxmi Nagar",
+      "ITO",
+      "Preet Vihar",
+      "Ashram Chowk",
+      "Lajpat Nagar"
+    ],
+    "executingAgency": "Public Works Department (PWD Delhi)",
+    "allocatedBudget": "₹ 52.4 Crore",
+    "timeline": "6 Months (Target: November 2026)",
+    "source": "Delhi State Public Works Tenders & Budget Allocation",
+    "sourceUrl": "https://pwddelhi.gov.in/tenders/road-resurfacing-package-east-central",
+    "ingestionType": "delhi_civic_feed",
+    "summary": [
+      "Complete milling and relaying of 38.5 km of damaged arterial road stretches with high-durability polymer bitumen.",
+      "Installation of new retro-reflective road signs and thermoplastic lane markings for night visibility.",
+      "Fixing 14 major waterlogging-prone depression points before the monsoon season."
+    ],
+    "verifiableBySight": "Asphalt leveling machinery active during 11 PM–5 AM; fresh dark asphalt with crisp yellow/white lane stripes and raised zebra crossings.",
+    "keyMetrics": [
+      {
+        "label": "Road Length Resurfaced",
+        "value": "38.5 KM"
+      },
+      {
+        "label": "Allocated Budget",
+        "value": "₹ 52.4 Cr"
+      },
+      {
+        "label": "Target Blackspots Fixed",
+        "value": "14 Junctions"
+      },
+      {
+        "label": "Key Neighborhoods",
+        "value": "Laxmi Nagar, ITO, Preet Vihar"
+      }
+    ],
+    "voting": {
+      "question": "Should PWD prioritize 100% night-time execution (11 PM - 5 AM) with acoustic noise barriers to avoid daytime traffic jams?",
+      "options": [
+        {
+          "id": "support_night",
+          "label": "Support Night-Only Work",
+          "description": "Fast-tracks completion and prevents daytime traffic congestion"
+        },
+        {
+          "id": "support_phased",
+          "label": "Support Standard Phased Work",
+          "description": "Standard daytime & evening rotation with lane diversions"
+        },
+        {
+          "id": "need_monitoring",
+          "label": "Needs Ward Citizen Committee",
+          "description": "Form local resident monitoring group to inspect asphalt thickness"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support_night": 0,
+        "support_phased": 0,
+        "need_monitoring": 0
+      }
+    },
+    "createdAt": "2026-08-22T23:30:49.638Z",
+    "status": "published_for_voting",
+    "mongoEntryId": "6a8a2de0db2a934475aafdb5"
+  },
+  {
+    "id": "card_8e84fb1ce745",
+    "title": "Real time Air Quality Index from various locations",
+    "category": "Civic & Public Affairs",
+    "source": "data.gov.in",
+    "sourceUrl": "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69",
+    "ingestionType": "datagov_api",
+    "summary": [
+      "Tracks detailed metrics across major public entities: India - Bihar - Motihari - Gandak Colony, Motihari - BSPCB - OZONE (latitude: 26.63086, longitude: 84.90051, min_value: 56, max_value: 58, avg_value: 57); India - Bihar - Munger - Town Hall, Munger - BSPCB - PM10 (latitude: 25.376776, longitude: 86.471523, min_value: 9, max_value: 103, avg_value: 53); India - Bihar - Munger - Town Hall, Munger - BSPCB - NO2 (latitude: 25.376776, longitude: 86.471523, min_value: 11, max_value: 13, avg_value: 12).",
+      "Published by government authorities to ensure civic transparency, resource allocation, and accountability."
+    ],
+    "keyMetrics": [
+      {
+        "label": "Total Records in Dataset",
+        "value": "3542"
+      },
+      {
+        "label": "Sample LATITUDE",
+        "value": "26.63086"
+      }
+    ],
+    "voting": {
+      "question": "Should local and regional authorities prioritize resource allocation and operational policy updates based on these Real time Air Quality Index from various locations findings?",
+      "options": [
+        {
+          "id": "support",
+          "label": "Support Implementation",
+          "description": "Approve policy and allocate resources"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose Implementation",
+          "description": "Do not prioritize or reallocate elsewhere"
+        },
+        {
+          "id": "amend",
+          "label": "Needs Public Amendment",
+          "description": "Requires revision or additional local feedback"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support": 0,
+        "oppose": 0,
+        "amend": 0
+      }
+    },
+    "createdAt": "2026-08-22T21:15:33.256Z",
+    "status": "ready_for_review",
+    "mongoEntryId": "6a8a2de1db2a934475aafdb6"
+  },
+  {
+    "id": "card_816f86966606",
+    "title": "sample district roads",
+    "category": "Infrastructure & Transport",
+    "source": "Government Open Portal",
+    "sourceUrl": "scraper/data/sample_district_roads.csv",
+    "ingestionType": "direct_file",
+    "summary": [
+      "Spreadsheet dataset containing 4 tabular entries across 6 tracked attributes.",
+      "Total cumulative Surfaced_Roads_KM recorded across all entries: 3,891.1.",
+      "Sample tracked regions/items: Maharashtra, Maharashtra, Karnataka.",
+      "Data allows citizens to monitor civic implementation progress and hold local administrations accountable."
+    ],
+    "keyMetrics": [
+      {
+        "label": "Total Rows Analyzed",
+        "value": "4"
+      },
+      {
+        "label": "Aggregated Surfaced_Roads_KM",
+        "value": "3,891.1"
+      }
+    ],
+    "voting": {
+      "question": "Should the municipal/state council review and publish a public action plan addressing the findings in sample district roads?",
+      "options": [
+        {
+          "id": "support",
+          "label": "Support Implementation",
+          "description": "Approve policy and allocate resources"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose Implementation",
+          "description": "Do not prioritize or reallocate elsewhere"
+        },
+        {
+          "id": "amend",
+          "label": "Needs Public Amendment",
+          "description": "Requires revision or additional local feedback"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support": 0,
+        "oppose": 0,
+        "amend": 0
+      }
+    },
+    "createdAt": "2026-08-22T21:11:27.358Z",
+    "status": "ready_for_review",
+    "mongoEntryId": "6a8a2de1db2a934475aafdb7"
+  },
+  {
+    "id": "card_7c94e6d40ebd",
+    "title": "State/UT-wise Length of Roads under SAIL and NMDC By Type of Surface in India as on 31-03-2021 | Open Government Data (OGD) Platform India",
+    "category": "Infrastructure & Transport",
+    "source": "Government Open Portal",
+    "sourceUrl": "https://www.data.gov.in/resource/stateut-wise-length-roads-under-sail-and-nmdc-type-surface-india-31-03-2021-0",
+    "ingestionType": "webpage_scrape",
+    "summary": [
+      "1. [Home](https://www.data.gov.in/)",
+      "2. [Catalog](https://www.data.gov.in/catalogs)",
+      "3. [Basic Road Statistics of India 2021-22](https://www.data.gov.in/catalog/basic-road-statistics-india-2021-22)"
+    ],
+    "keyMetrics": [],
+    "voting": {
+      "question": "Do you support the proposed measures, policies, and timelines outlined in 'State/UT-wise Length of Roads under SAIL and NMDC By Type of Surface in India as on 31-03-2021 | Open Government Data (OGD) Platform India'?",
+      "options": [
+        {
+          "id": "support",
+          "label": "Support Implementation",
+          "description": "Approve policy and allocate resources"
+        },
+        {
+          "id": "oppose",
+          "label": "Oppose Implementation",
+          "description": "Do not prioritize or reallocate elsewhere"
+        },
+        {
+          "id": "amend",
+          "label": "Needs Public Amendment",
+          "description": "Requires revision or additional local feedback"
+        }
+      ],
+      "totalVotes": 0,
+      "voteCounts": {
+        "support": 0,
+        "oppose": 0,
+        "amend": 0
+      }
+    },
+    "createdAt": "2026-08-22T21:11:19.671Z",
+    "status": "ready_for_review",
+    "mongoEntryId": "6a8a2de1db2a934475aafdb8"
+  }
+]

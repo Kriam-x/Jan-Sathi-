@@ -1,0 +1,42 @@
+{
+  "id": "card_7c94e6d40ebd",
+  "title": "State/UT-wise Length of Roads under SAIL and NMDC By Type of Surface in India as on 31-03-2021 | Open Government Data (OGD) Platform India",
+  "category": "Infrastructure & Transport",
+  "source": "Government Open Portal",
+  "sourceUrl": "https://www.data.gov.in/resource/stateut-wise-length-roads-under-sail-and-nmdc-type-surface-india-31-03-2021-0",
+  "ingestionType": "webpage_scrape",
+  "summary": [
+    "1. [Home](https://www.data.gov.in/)",
+    "2. [Catalog](https://www.data.gov.in/catalogs)",
+    "3. [Basic Road Statistics of India 2021-22](https://www.data.gov.in/catalog/basic-road-statistics-india-2021-22)"
+  ],
+  "keyMetrics": [],
+  "voting": {
+    "question": "Do you support the proposed measures, policies, and timelines outlined in 'State/UT-wise Length of Roads under SAIL and NMDC By Type of Surface in India as on 31-03-2021 | Open Government Data (OGD) Platform India'?",
+    "options": [
+      {
+        "id": "support",
+        "label": "Support Implementation",
+        "description": "Approve policy and allocate resources"
+      },
+      {
+        "id": "oppose",
+        "label": "Oppose Implementation",
+        "description": "Do not prioritize or reallocate elsewhere"
+      },
+      {
+        "id": "amend",
+        "label": "Needs Public Amendment",
+        "description": "Requires revision or additional local feedback"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support": 0,
+      "oppose": 0,
+      "amend": 0
+    }
+  },
+  "createdAt": "2026-08-22T21:11:19.671Z",
+  "status": "ready_for_review"
+}

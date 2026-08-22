@@ -1,0 +1,72 @@
+{
+  "id": "delhi_dpcc_smog_winter_action_2026",
+  "title": "DPCC: Ward-Level Anti-Smog Water Cannons & Drone Construction Dust Monitoring",
+  "category": "Air Quality & Environment",
+  "district": "North-West & South-West Delhi",
+  "neighborhoods": [
+    "Anand Vihar",
+    "Jahangirpuri",
+    "Bawana",
+    "Mundka",
+    "Wazirpur",
+    "Narela"
+  ],
+  "executingAgency": "Delhi Pollution Control Committee (DPCC)",
+  "allocatedBudget": "₹ 34.0 Crore",
+  "timeline": "Winter Preparedness (Target: September 2026)",
+  "source": "Winter Air Quality Management Plan",
+  "sourceUrl": "https://dpcc.delhigovt.nic.in/air-quality/winter-anti-pollution-drive",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Stationing 75 truck-mounted anti-smog mist guns across the 13 major pollution hotspot zones.",
+    "Real-time sensor-based dust suppression at all construction sites over 500 sq meters.",
+    "24/7 automated drone surveillance to detect illegal open garbage burning and unpaved shoulder dust."
+  ],
+  "verifiableBySight": "Fine mist cannons operating on major central verges; green dust containment nets on construction sites; DPCC mobile test vans.",
+  "keyMetrics": [
+    {
+      "label": "Anti-Smog Cannons",
+      "value": "75 Units"
+    },
+    {
+      "label": "Pollution Hotspots Covered",
+      "value": "13 Hotspots"
+    },
+    {
+      "label": "Sensor-Equipped Sites",
+      "value": "320 Sites"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Anand Vihar, Jahangirpuri, Bawana"
+    }
+  ],
+  "voting": {
+    "question": "Should the civic administration impose a temporary mandatory work-from-home advisory for non-essential offices during peak 'Severe' AQI days?",
+    "options": [
+      {
+        "id": "support_wfh",
+        "label": "Support Mandatory WFH",
+        "description": "Reduces vehicular traffic and protects citizen health during toxic spikes"
+      },
+      {
+        "id": "voluntary_wfh",
+        "label": "Keep Advisory Voluntary",
+        "description": "Allow individual businesses to decide without state mandate"
+      },
+      {
+        "id": "focus_industrial",
+        "label": "Focus on Industrial Hotspots",
+        "description": "Enforce stricter industrial and heavy vehicle entry curbs instead"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_wfh": 0,
+      "voluntary_wfh": 0,
+      "focus_industrial": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.645Z",
+  "status": "published_for_voting"
+}

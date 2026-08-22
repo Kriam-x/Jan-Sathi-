@@ -4,6 +4,10 @@ import { Entry } from "../models/Entry.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
+import { ingestCivicData, scrapeUrl } from "../../scraper/index.js";
+import { getAllCivicCards, getCivicCardById } from "../../scraper/pushToServer.js";
+import { seedDelhiCivicData } from "../../scraper/seedDelhi.js";
+import { refreshDelhiFeed } from "../../scraper/refreshDelhi.js";
 
 /**
  * @desc Receive scraped dataset batch from scraper service (Protected by x-scraper-key)
@@ -132,4 +136,111 @@ export const pushScrapeJob = asyncHandler(async (req, res) => {
       "Scrape job processed into staging queue."
     )
   );
+});
+
+/**
+ * Unified controller to handle any civic data ingestion request:
+ * - Direct spreadsheet / document URLs (.csv, .xlsx, .pdf)
+ * - Data.gov.in resources / APIs
+ * - Webpage articles & municipal circulars
+ */
+export const handleIngestRequest = asyncHandler(async (req, res) => {
+    const { url, resourceId, apiKey, limit, offset, filters, autoDownloadFiles } = req.body;
+    const target = url || resourceId;
+
+    if (!target) {
+        throw new ApiError(400, "A target 'url' or 'resourceId' is required.");
+    }
+
+    const result = await ingestCivicData(target, {
+        apiKey,
+        limit: limit ? parseInt(limit, 10) : 100,
+        offset: offset ? parseInt(offset, 10) : 0,
+        filters,
+        autoDownloadFiles: autoDownloadFiles ?? true
+    });
+
+    return res.status(200).json(
+        new ApiResponse(200, result, "Civic data ingested & Action Card generated successfully")
+    );
+});
+
+/**
+ * Bulk seeds curated, high-impact Delhi civic datasets (MCD, PWD, DJB, DTC, DPCC, Health).
+ */
+export const handleSeedDelhi = asyncHandler(async (req, res) => {
+    const cards = seedDelhiCivicData();
+    return res.status(200).json(
+        new ApiResponse(200, { total: cards.length, cards }, "Delhi civic action cards seeded successfully")
+    );
+});
+
+/**
+ * Dynamically refreshes the Delhi Civic Action Feed, discovering new notices and avoiding duplicates.
+ */
+export const handleRefreshDelhi = asyncHandler(async (req, res) => {
+    const { live } = req.body || {};
+    const result = await refreshDelhiFeed({ crawlLivePortals: Boolean(live) });
+    return res.status(200).json(
+        new ApiResponse(200, result, "Delhi civic feed refreshed successfully")
+    );
+});
+
+/**
+ * Retrieves stored Civic Action Cards ready for citizen voting.
+ * Supports filtering by category, district, and search term.
+ */
+export const getCivicCards = asyncHandler(async (req, res) => {
+    const { category, district, search } = req.query;
+    let cards = getAllCivicCards();
+
+    if (category) {
+        cards = cards.filter(c => c.category && c.category.toLowerCase().includes(category.toLowerCase()));
+    }
+    if (district) {
+        cards = cards.filter(c => (c.district && c.district.toLowerCase().includes(district.toLowerCase())) ||
+                                  (c.neighborhoods && c.neighborhoods.some(n => n.toLowerCase().includes(district.toLowerCase()))));
+    }
+    if (search) {
+        const s = search.toLowerCase();
+        cards = cards.filter(c => (c.title && c.title.toLowerCase().includes(s)) ||
+                                  (c.summary && c.summary.some(pt => pt.toLowerCase().includes(s))));
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, { total: cards.length, cards }, "Retrieved Civic Action Cards")
+    );
+});
+
+/**
+ * Retrieves a single Civic Action Card by ID.
+ */
+export const getCivicCard = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const card = getCivicCardById(id);
+
+    if (!card) {
+        throw new ApiError(404, `Civic Action Card not found for ID: ${id}`);
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, card, "Retrieved Civic Action Card successfully")
+    );
+});
+
+/**
+ * Direct / single URL scrape endpoint
+ */
+export const scrapeSingleUrl = asyncHandler(async (req, res) => {
+    const { url, options } = req.body;
+
+    if (!url) {
+        throw new ApiError(400, "URL is required for scraping");
+    }
+
+    const scrapeResult = await scrapeUrl(url, options);
+
+    return res.status(200).json(
+        new ApiResponse(200, scrapeResult, "Page scraped successfully via Firecrawl")
+    );
 });

@@ -1,0 +1,214 @@
+{
+  "methods": [
+    {
+      "method_uuid": "",
+      "method_name": "Cancel a batch scrape job by its ID",
+      "canonical_id": "firecrawl.scrape.delete"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Cancel a crawl job by its ID",
+      "canonical_id": "firecrawl.crawl.delete"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Cancel an agent job by its ID",
+      "canonical_id": "firecrawl.agent.delete"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Crawl multiple URLs with specified options",
+      "canonical_id": "firecrawl.crawl.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Create a new monitor",
+      "canonical_id": "firecrawl.monitor.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Delete an interact session by its ID",
+      "canonical_id": "firecrawl.interact.delete"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Execute code within an interact session",
+      "canonical_id": "firecrawl.execute.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Extract structured data from pages using LLMs",
+      "canonical_id": "firecrawl.extract.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Find similar research papers based on an ID",
+      "canonical_id": "firecrawl.research.similar.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get a list of checks for a specific monitor",
+      "canonical_id": "firecrawl.check.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get AI support for Firecrawl job, account, and API issues",
+      "canonical_id": "firecrawl.ask.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get the status of a batch scrape job by its ID",
+      "canonical_id": "firecrawl.scrape.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get the status of a crawl job by its ID",
+      "canonical_id": "firecrawl.crawl.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get the status of a scrape job",
+      "canonical_id": "firecrawl.scrape.get1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get the status of an agent job by its ID",
+      "canonical_id": "firecrawl.agent.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get the status of an extract job by its ID",
+      "canonical_id": "firecrawl.extract.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Get your team's recent API activity from the last 24 hours",
+      "canonical_id": "firecrawl.activity.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Interact with a browser session for a scrape job",
+      "canonical_id": "firecrawl.interact.create1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "List all available monitors",
+      "canonical_id": "firecrawl.monitor.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "List interact sessions by status",
+      "canonical_id": "firecrawl.interact.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Map multiple URLs with specified options",
+      "canonical_id": "firecrawl.map.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Remove a specific monitor by its ID",
+      "canonical_id": "firecrawl.monitor.delete"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve a research paper by its ID",
+      "canonical_id": "firecrawl.research.papers.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve a specific monitor check's details",
+      "canonical_id": "firecrawl.check.get1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve all active crawls for your team",
+      "canonical_id": "firecrawl.active.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve crawl job errors by ID",
+      "canonical_id": "firecrawl.error.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve errors for a specific batch scrape job",
+      "canonical_id": "firecrawl.scrape.errors.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Retrieve monitor details by its ID",
+      "canonical_id": "firecrawl.monitor.get"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Run a specific monitor",
+      "canonical_id": "firecrawl.run.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Scrape a URL and optionally extract information with an LLM",
+      "canonical_id": "firecrawl.scrape.create1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Scrape multiple URLs and extract information using an LLM",
+      "canonical_id": "firecrawl.scrape.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Search and optionally scrape search results",
+      "canonical_id": "firecrawl.search.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Search for research papers using various criteria",
+      "canonical_id": "firecrawl.research.papers.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Search the developer index",
+      "canonical_id": "firecrawl.developer.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Search the developer index for developers",
+      "canonical_id": "firecrawl.developer.list"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Start an agent task for agentic data extraction",
+      "canonical_id": "firecrawl.agent.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Start an interact session",
+      "canonical_id": "firecrawl.interact.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Stop the interactive browser session for a scrape job",
+      "canonical_id": "firecrawl.interact.delete1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Submit feedback for a specific search job",
+      "canonical_id": "firecrawl.feedback.create1"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Submit feedback for a v2 job",
+      "canonical_id": "firecrawl.feedback.create"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Update a specific monitor's configuration",
+      "canonical_id": "firecrawl.monitor.update"
+    },
+    {
+      "method_uuid": "",
+      "method_name": "Upload and parse a file with specified options",
+      "canonical_id": "firecrawl.parse.create"
+    }
+  ]
+}

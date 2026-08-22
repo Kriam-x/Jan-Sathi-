@@ -1,0 +1,52 @@
+{
+  "id": "card_816f86966606",
+  "title": "sample district roads",
+  "category": "Infrastructure & Transport",
+  "source": "Government Open Portal",
+  "sourceUrl": "scraper/data/sample_district_roads.csv",
+  "ingestionType": "direct_file",
+  "summary": [
+    "Spreadsheet dataset containing 4 tabular entries across 6 tracked attributes.",
+    "Total cumulative Surfaced_Roads_KM recorded across all entries: 3,891.1.",
+    "Sample tracked regions/items: Maharashtra, Maharashtra, Karnataka.",
+    "Data allows citizens to monitor civic implementation progress and hold local administrations accountable."
+  ],
+  "keyMetrics": [
+    {
+      "label": "Total Rows Analyzed",
+      "value": "4"
+    },
+    {
+      "label": "Aggregated Surfaced_Roads_KM",
+      "value": "3,891.1"
+    }
+  ],
+  "voting": {
+    "question": "Should the municipal/state council review and publish a public action plan addressing the findings in sample district roads?",
+    "options": [
+      {
+        "id": "support",
+        "label": "Support Implementation",
+        "description": "Approve policy and allocate resources"
+      },
+      {
+        "id": "oppose",
+        "label": "Oppose Implementation",
+        "description": "Do not prioritize or reallocate elsewhere"
+      },
+      {
+        "id": "amend",
+        "label": "Needs Public Amendment",
+        "description": "Requires revision or additional local feedback"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support": 0,
+      "oppose": 0,
+      "amend": 0
+    }
+  },
+  "createdAt": "2026-08-22T21:11:27.358Z",
+  "status": "ready_for_review"
+}

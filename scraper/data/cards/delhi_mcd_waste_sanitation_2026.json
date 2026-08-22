@@ -1,0 +1,71 @@
+{
+  "id": "delhi_mcd_waste_sanitation_2026",
+  "title": "MCD: 100% Mechanized Waste Sweeping & Zero-Litter Colony Pilot",
+  "category": "Cleanliness & Waste",
+  "district": "North & West Delhi",
+  "neighborhoods": [
+    "Rohini Sector 7-15",
+    "Pitampura",
+    "Janakpuri",
+    "Rajouri Garden",
+    "Paschim Vihar"
+  ],
+  "executingAgency": "Municipal Corporation of Delhi (MCD)",
+  "allocatedBudget": "₹ 27.5 Crore",
+  "timeline": "Ongoing 12-Month Pilot",
+  "source": "MCD Swachh Delhi Operational Directive",
+  "sourceUrl": "https://mcdonline.nic.in/sanitation/mechanized-sweeping-pilot-west-north",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Deployment of 45 electric compact road sweepers for daily dust removal on internal colony roads.",
+    "Transition to mandatory 2-bin (Green for wet, Blue for dry) segregated door-to-door garbage collection with RFID-tagged bins.",
+    "Elimination of 28 open garbage dumps (Dalao points) into beautified green public spaces."
+  ],
+  "verifiableBySight": "Daily 6 AM electric sweeping machines; removal of open roadside garbage piles; newly installed dual color-coded bins at park gates.",
+  "keyMetrics": [
+    {
+      "label": "Electric Sweepers Deployed",
+      "value": "45 Units"
+    },
+    {
+      "label": "Open Dumps Eliminated",
+      "value": "28 Points"
+    },
+    {
+      "label": "Daily Dust Collected",
+      "value": "18.5 Tonnes"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Rohini Sector 7-15, Pitampura, Janakpuri"
+    }
+  ],
+  "voting": {
+    "question": "Should MCD impose spot penalties for commercial shops failing to maintain dual segregated dustbins in market complexes?",
+    "options": [
+      {
+        "id": "support_penalties",
+        "label": "Support Strict Penalties",
+        "description": "Fines for repeat violators to keep market streets spotless"
+      },
+      {
+        "id": "support_incentives",
+        "label": "Use Rating Incentives",
+        "description": "Publicly recognize and reward the cleanest market associations"
+      },
+      {
+        "id": "increase_bins",
+        "label": "Provide More Public Bins",
+        "description": "MCD should install 50% more bins before issuing fines"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_penalties": 0,
+      "support_incentives": 0,
+      "increase_bins": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.642Z",
+  "status": "published_for_voting"
+}

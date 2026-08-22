@@ -1,0 +1,72 @@
+{
+  "id": "delhi_mohalla_clinics_upgrade_2026",
+  "title": "Delhi Health Dept: Mohalla Clinics Diagnostic Upgrade & 212 Free Medicines Guarantee",
+  "category": "Public Health & Healthcare",
+  "district": "All Delhi Districts",
+  "neighborhoods": [
+    "Trilokpuri",
+    "Mangolpuri",
+    "Kondli",
+    "Burari",
+    "Mustafabad",
+    "Chhatarpur"
+  ],
+  "executingAgency": "Directorate General of Health Services (DGHS Delhi)",
+  "allocatedBudget": "₹ 31.0 Crore",
+  "timeline": "Immediate Implementation",
+  "source": "Delhi Urban Primary Health Network",
+  "sourceUrl": "https://health.delhigovt.nic.in/schemes/aam-aadmi-mohalla-clinics",
+  "ingestionType": "delhi_civic_feed",
+  "summary": [
+    "Upgrading 520 neighborhood Mohalla Clinics with automated digital blood test analyzers providing results in 15 minutes.",
+    "Guaranteed stock of 212 essential medicines for chronic ailments (diabetes, hypertension, fever, pediatric care) free of cost.",
+    "Deployment of digital queue management screens and online appointment tokens via WhatsApp."
+  ],
+  "verifiableBySight": "Air-conditioned portacabin clinics open 8 AM–2 PM; computerized token displays; on-site digital lab testing counters.",
+  "keyMetrics": [
+    {
+      "label": "Clinics Upgraded",
+      "value": "520 Clinics"
+    },
+    {
+      "label": "Free Essential Medicines",
+      "value": "212 Formulations"
+    },
+    {
+      "label": "Daily Patients Treated",
+      "value": "65,000+ Citizens"
+    },
+    {
+      "label": "Key Neighborhoods",
+      "value": "Trilokpuri, Mangolpuri, Kondli"
+    }
+  ],
+  "voting": {
+    "question": "Should Mohalla Clinics introduce evening shifts (4 PM - 8 PM) in working-class neighborhoods to serve daily wage workers after work hours?",
+    "options": [
+      {
+        "id": "support_evening_shifts",
+        "label": "Support Evening Shift",
+        "description": "Enables working citizens to consult doctors without taking leave"
+      },
+      {
+        "id": "keep_morning_only",
+        "label": "Retain Morning Hours",
+        "description": "Keep standard 8 AM - 2 PM shift to optimize healthcare staff"
+      },
+      {
+        "id": "weekend_specialist_clinics",
+        "label": "Add Weekend Specialist Visits",
+        "description": "Introduce visiting pediatricians and gynecologists on Sundays"
+      }
+    ],
+    "totalVotes": 0,
+    "voteCounts": {
+      "support_evening_shifts": 0,
+      "keep_morning_only": 0,
+      "weekend_specialist_clinics": 0
+    }
+  },
+  "createdAt": "2026-08-22T23:30:49.649Z",
+  "status": "published_for_voting"
+}
