@@ -40,6 +40,7 @@ function RegisterSocialWorker() {
     email: "",
     organisation: "",
     experience: "",
+    pastExperience: "",
     about: "",
   });
   const [fields, setFields] = useState([]);
@@ -52,6 +53,8 @@ function RegisterSocialWorker() {
   const canSubmit =
     form.name.trim().length > 1 &&
     /^[+\d][\d\s-]{7,}$/.test(form.phone.trim()) &&
+    form.pastExperience.trim().length >= 20 &&
+    form.pastExperience.trim().length <= 1000 &&
     fields.length > 0 &&
     slugs.length > 0;
 
@@ -183,6 +186,26 @@ function RegisterSocialWorker() {
             ))}
           </div>
         </fieldset>
+
+        <div>
+          <label htmlFor="sw-past" className="text-xs font-medium text-muted-foreground">
+            Past experience *
+          </label>
+          <textarea
+            id="sw-past"
+            required
+            rows={4}
+            maxLength={1000}
+            value={form.pastExperience}
+            onChange={set("pastExperience")}
+            placeholder="Work you have already done — campaigns, complaints resolved, organisations you volunteered with…"
+            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            At least 20 characters so residents know your track record.{" "}
+            {form.pastExperience.trim().length}/1000
+          </p>
+        </div>
 
         <div>
           <label htmlFor="sw-about" className="text-xs font-medium text-muted-foreground">

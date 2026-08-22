@@ -209,6 +209,7 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
         email: body?.email ?? null,
         organisation: body?.organisation ?? null,
         experience: body?.experience ?? null,
+        pastExperience: body?.pastExperience ?? null,
         fields: Array.isArray(body?.fields) ? body.fields : [],
         districts: Array.isArray(body?.districts) ? body.districts : [],
         about: body?.about ?? null,
