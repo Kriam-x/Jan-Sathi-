@@ -396,6 +396,7 @@ export const MOCK_USER = {
 export const MOCK_SOCIAL_WORKERS = [
   {
     id: "sw-1",
+    pastExperience: "Ran a 40-household drive that got two arterial roads repaired in 2023; trained ward volunteers on the PG portal.",
     name: "Asha Kulkarni",
     phone: "+91 98200 11221",
     email: "asha.k@example.org",
@@ -407,6 +408,7 @@ export const MOCK_SOCIAL_WORKERS = [
   },
   {
     id: "sw-2",
+    pastExperience: "Filed 60+ RTIs on depot expansion since 2021 and got two suburban bus routes restored.",
     name: "Ravi Deshmukh",
     phone: "+91 99870 33445",
     email: "ravi.d@example.org",
@@ -418,6 +420,7 @@ export const MOCK_SOCIAL_WORKERS = [
   },
   {
     id: "sw-3",
+    pastExperience: "Led lake clean-ups in three wards and pushed a stormwater drain audit that unblocked 6 km of drains.",
     name: "Meera Iyer",
     phone: "+91 90080 55667",
     email: "meera.i@example.org",
@@ -429,6 +432,7 @@ export const MOCK_SOCIAL_WORKERS = [
   },
   {
     id: "sw-4",
+    pastExperience: "Helped 12 basti schools get toilet and water repairs; ran winter shelter access camps for four seasons.",
     name: "Imran Sheikh",
     phone: "+91 98110 77889",
     email: "imran.s@example.org",
@@ -440,6 +444,7 @@ export const MOCK_SOCIAL_WORKERS = [
   },
   {
     id: "sw-5",
+    pastExperience: "Audited 20 ward sanitation contracts and cleared 300+ pending pension applications.",
     name: "Sunita Verma",
     phone: "+91 94150 22334",
     email: "sunita.v@example.org",
