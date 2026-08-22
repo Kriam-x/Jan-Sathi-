@@ -24,9 +24,24 @@ export function useDistrict(slug) {
   });
 }
 
+/** GET /districts/:slug/representatives */
+export function useRepresentatives(slug) {
+  return useQuery({
+    queryKey: ["representatives", slug],
+    queryFn: async () =>
+      normalizeList(await apiRequest(`/districts/${slug}/representatives`, { auth: false })),
+    enabled: Boolean(slug),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+
 function normalizeList(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.districts)) return data.districts;
+  if (Array.isArray(data?.representatives)) return data.representatives;
   if (Array.isArray(data?.data)) return data.data;
   return [];
 }
+

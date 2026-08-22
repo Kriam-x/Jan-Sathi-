@@ -4,16 +4,20 @@ import { apiRequest } from "@/lib/api";
 
 /**
  * POST /entries/:id/vote with optimistic tally update.
- * Backend may reject with 401 (not verified) or 403 (district lock).
+ * Every recorded verdict carries a fresh phone code (`otpCode`).
+ * Backend may reject with 401 (not verified / bad code) or 403 (district lock).
  */
 export function useVote(entryId) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (choice) =>
-      apiRequest(`/entries/${entryId}/vote`, { method: "POST", body: { choice } }),
+    mutationFn: ({ choice, otpCode } = {}) =>
+      apiRequest(`/entries/${entryId}/vote`, {
+        method: "POST",
+        body: otpCode ? { choice, otpCode } : { choice },
+      }),
 
-    onMutate: async (choice) => {
+    onMutate: async ({ choice } = {}) => {
       const key = ["entry", entryId];
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData(key);
@@ -30,7 +34,7 @@ export function useVote(entryId) {
       return { previous };
     },
 
-    onError: (_err, _choice, context) => {
+    onError: (_err, _vars, context) => {
       if (context?.previous) queryClient.setQueryData(["entry", entryId], context.previous);
     },
 
@@ -39,5 +43,12 @@ export function useVote(entryId) {
       queryClient.invalidateQueries({ queryKey: ["vote-history"] });
       queryClient.invalidateQueries({ queryKey: ["entries"] });
     },
+  });
+}
+
+/** POST /entries/:id/vote/request-otp — sends a fresh code to the verified phone. */
+export function useVoteOtpRequest(entryId) {
+  return useMutation({
+    mutationFn: () => apiRequest(`/entries/${entryId}/vote/request-otp`, { method: "POST" }),
   });
 }
