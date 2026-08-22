@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { Check, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ErrorBanner } from "@/components/common/ErrorBanner";
@@ -45,10 +46,28 @@ function RegisterSocialWorker() {
   });
   const [fields, setFields] = useState([]);
   const [slugs, setSlugs] = useState([]);
+  const [districtQuery, setDistrictQuery] = useState("");
+  const [districtOpen, setDistrictOpen] = useState(false);
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const toggle = (list, setList, value) =>
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+  const districtList = districts.data ?? [];
+  const districtMatches = useMemo(() => {
+    const term = districtQuery.trim().toLowerCase();
+    const matches = term
+      ? districtList.filter((d) =>
+          `${d.name ?? ""} ${d.slug ?? ""}`.toLowerCase().includes(term),
+        )
+      : districtList;
+    return matches.slice(0, 50);
+  }, [districtList, districtQuery]);
+
+  const districtLabel = (slug) => {
+    const match = districtList.find((d) => d.slug === slug);
+    return match?.name ?? titleCase(slug);
+  };
 
   const canSubmit =
     form.name.trim().length > 1 &&
@@ -168,24 +187,82 @@ function RegisterSocialWorker() {
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="text-xs font-medium text-muted-foreground">
+        <div>
+          <label htmlFor="sw-districts" className="text-xs font-medium text-muted-foreground">
             Districts you can help in *
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(districts.data ?? []).map((d) => (
-              <button
-                key={String(d.slug)}
-                type="button"
-                onClick={() => toggle(slugs, setSlugs, d.slug)}
-                className={chip(slugs.includes(d.slug))}
-                aria-pressed={slugs.includes(d.slug)}
+          </label>
+
+          {slugs.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {slugs.map((slug) => (
+                <li key={slug}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(slugs, setSlugs, slug)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground"
+                    aria-label={`Remove ${districtLabel(slug)}`}
+                  >
+                    {districtLabel(slug)}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="relative mt-2">
+            <input
+              id="sw-districts"
+              value={districtQuery}
+              onChange={(event) => setDistrictQuery(event.target.value)}
+              onFocus={() => setDistrictOpen(true)}
+              onBlur={() => window.setTimeout(() => setDistrictOpen(false), 120)}
+              placeholder="Type a district name to search…"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={districtOpen}
+              aria-controls="sw-district-options"
+              className={inputClass.replace("mt-1 ", "")}
+            />
+
+            {districtOpen && (
+              <ul
+                id="sw-district-options"
+                className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-md"
               >
-                {d.name ?? titleCase(d.slug)}
-              </button>
-            ))}
+                {districts.isPending && (
+                  <li className="px-3 py-2 text-xs text-muted-foreground">Loading districts…</li>
+                )}
+                {!districts.isPending && districtMatches.length === 0 && (
+                  <li className="px-3 py-2 text-xs text-muted-foreground">
+                    No districts match “{districtQuery}”.
+                  </li>
+                )}
+                {districtMatches.map((d) => (
+                  <li key={String(d.slug)}>
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        toggle(slugs, setSlugs, d.slug);
+                        setDistrictQuery("");
+                      }}
+                      className="flex w-full items-center justify-between rounded-sm px-3 py-2 text-left text-sm text-popover-foreground transition-colors hover:bg-accent"
+                    >
+                      {d.name ?? titleCase(d.slug)}
+                      {slugs.includes(d.slug) && (
+                        <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </fieldset>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Search and pick as many districts as you cover. {slugs.length} selected.
+          </p>
+        </div>
 
         <div>
           <label htmlFor="sw-past" className="text-xs font-medium text-muted-foreground">
