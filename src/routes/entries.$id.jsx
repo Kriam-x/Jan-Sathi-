@@ -31,6 +31,9 @@ export const Route = createFileRoute("/entries/$id")({
 function EntryDetail() {
   const { id } = Route.useParams();
   const { data: entry, isPending, error } = useEntry(id);
+  const slugForGrievance = entry?.district?.slug ?? entry?.district ?? entry?.districtSlug;
+  const district = useDistrict(slugForGrievance ? String(slugForGrievance) : undefined);
+
 
   if (error) {
     return (
