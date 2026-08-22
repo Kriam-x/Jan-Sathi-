@@ -46,10 +46,28 @@ function RegisterSocialWorker() {
   });
   const [fields, setFields] = useState([]);
   const [slugs, setSlugs] = useState([]);
+  const [districtQuery, setDistrictQuery] = useState("");
+  const [districtOpen, setDistrictOpen] = useState(false);
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const toggle = (list, setList, value) =>
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+  const districtList = districts.data ?? [];
+  const districtMatches = useMemo(() => {
+    const term = districtQuery.trim().toLowerCase();
+    const matches = term
+      ? districtList.filter((d) =>
+          `${d.name ?? ""} ${d.slug ?? ""}`.toLowerCase().includes(term),
+        )
+      : districtList;
+    return matches.slice(0, 50);
+  }, [districtList, districtQuery]);
+
+  const districtLabel = (slug) => {
+    const match = districtList.find((d) => d.slug === slug);
+    return match?.name ?? titleCase(slug);
+  };
 
   const canSubmit =
     form.name.trim().length > 1 &&
