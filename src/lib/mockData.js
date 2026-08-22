@@ -3,6 +3,9 @@
  * Shapes mirror the real API contract so no component needs special cases.
  */
 
+// `grievanceUrl` points at the authority's public grievance portal. The
+// national CPGRAMS portal is the fallback — replace with state- or
+// district-specific portals wherever one exists before launch.
 export const MOCK_DISTRICTS = [
   {
     id: "d-1",
@@ -12,6 +15,7 @@ export const MOCK_DISTRICTS = [
     lat: 18.5204,
     lng: 73.8567,
     entryCount: 3,
+    grievanceUrl: "https://pgportal.gov.in",
   },
   {
     id: "d-2",
@@ -21,6 +25,7 @@ export const MOCK_DISTRICTS = [
     lat: 12.9141,
     lng: 77.5855,
     entryCount: 2,
+    grievanceUrl: "https://pgportal.gov.in",
   },
   {
     id: "d-3",
@@ -30,6 +35,7 @@ export const MOCK_DISTRICTS = [
     lat: 28.6139,
     lng: 77.209,
     entryCount: 2,
+    grievanceUrl: "https://pgportal.gov.in",
   },
   {
     id: "d-4",
@@ -39,6 +45,7 @@ export const MOCK_DISTRICTS = [
     lat: 26.8467,
     lng: 80.9462,
     entryCount: 1,
+    grievanceUrl: "https://pgportal.gov.in",
   },
   {
     id: "d-5",
@@ -48,8 +55,118 @@ export const MOCK_DISTRICTS = [
     lat: 9.9312,
     lng: 76.2673,
     entryCount: 1,
+    grievanceUrl: "https://pgportal.gov.in",
   },
 ];
+
+/**
+ * Placeholder representatives — deliberately fictional names.
+ * Representatives change with every election: real, current data must
+ * replace this list (and be kept updated) before launch.
+ */
+export const MOCK_REPRESENTATIVES = [
+  {
+    id: "r-1",
+    district: "pune-city",
+    name: "A. Placeholder",
+    designation: "Member of Parliament",
+    party: "Sample Party A",
+    office: "MP Constituency Office, Shivajinagar, Pune",
+    phone: "+91 20 0000 0001",
+    email: "mp.punecity@example.gov",
+  },
+  {
+    id: "r-2",
+    district: "pune-city",
+    name: "B. Placeholder",
+    designation: "Mayor / Municipal Commissioner",
+    party: null,
+    office: "Municipal Corporation Building, Pune",
+    phone: "+91 20 0000 0002",
+    email: "commissioner.pune@example.gov",
+  },
+  {
+    id: "r-3",
+    district: "bengaluru-south",
+    name: "C. Placeholder",
+    designation: "Member of Parliament",
+    party: "Sample Party B",
+    office: "Constituency Office, Jayanagar, Bengaluru",
+    phone: "+91 80 0000 0003",
+    email: "mp.blrsouth@example.gov",
+  },
+  {
+    id: "r-4",
+    district: "bengaluru-south",
+    name: "D. Placeholder",
+    designation: "MLA",
+    party: "Sample Party A",
+    office: "MLA Office, Basavanagudi, Bengaluru",
+    phone: "+91 80 0000 0004",
+    email: "mla.blrsouth@example.gov",
+  },
+  {
+    id: "r-5",
+    district: "new-delhi",
+    name: "E. Placeholder",
+    designation: "Member of Parliament",
+    party: "Sample Party C",
+    office: "Constituency Office, Connaught Place, New Delhi",
+    phone: "+91 11 0000 0005",
+    email: "mp.newdelhi@example.gov",
+  },
+  {
+    id: "r-6",
+    district: "new-delhi",
+    name: "F. Placeholder",
+    designation: "Ward Corporator",
+    party: "Sample Party B",
+    office: "Ward Office, Karol Bagh Zone, New Delhi",
+    phone: "+91 11 0000 0006",
+    email: "ward.newdelhi@example.gov",
+  },
+  {
+    id: "r-7",
+    district: "lucknow-central",
+    name: "G. Placeholder",
+    designation: "MLA",
+    party: "Sample Party A",
+    office: "MLA Office, Hazratganj, Lucknow",
+    phone: "+91 522 000 0007",
+    email: "mla.lkocentral@example.gov",
+  },
+  {
+    id: "r-8",
+    district: "lucknow-central",
+    name: "H. Placeholder",
+    designation: "Mayor / Municipal Commissioner",
+    party: null,
+    office: "Nagar Nigam Office, Lucknow",
+    phone: "+91 522 000 0008",
+    email: "commissioner.lucknow@example.gov",
+  },
+  {
+    id: "r-9",
+    district: "kochi",
+    name: "I. Placeholder",
+    designation: "Member of Parliament",
+    party: "Sample Party C",
+    office: "Constituency Office, Ernakulam, Kochi",
+    phone: "+91 484 000 0009",
+    email: "mp.kochi@example.gov",
+  },
+  {
+    id: "r-10",
+    district: "kochi",
+    name: "J. Placeholder",
+    designation: "Ward Corporator",
+    party: "Sample Party B",
+    office: "Ward Office, Fort Kochi",
+    phone: "+91 484 000 0010",
+    email: "ward.kochi@example.gov",
+  },
+];
+
 
 export const MOCK_ENTRIES = [
   {

@@ -1,10 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MapPin, ShieldCheck, Vote } from "lucide-react";
 
 import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { ProjectVoteCard } from "@/components/entries/ProjectVoteCard";
+import { MapCanvas } from "@/components/map/MapCanvas";
 import { useAuth } from "@/hooks/useAuth";
+import { useDistricts } from "@/hooks/useDistricts";
 import { useEntries } from "@/hooks/useEntries";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,8 +51,11 @@ const features = [
 
 function Home() {
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const districts = useDistricts();
   const entries = useEntries();
   const featured = (entries.data ?? []).slice(0, 6);
+
 
   return (
     <div>
@@ -68,11 +74,12 @@ function Home() {
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             {!isAuthenticated && (
               <Link
-                to="/auth/signup"
+                to="/auth/phone"
                 className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                Create an account
+                Verify your phone
               </Link>
+
             )}
             <Link
               to="/map"
@@ -89,6 +96,34 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <section className="mx-auto max-w-6xl px-6 pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl tracking-tight text-foreground">
+              Find your district
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tap a district to open its feed, representatives, and grievance links.
+            </p>
+          </div>
+          <Link to="/map" className="text-sm text-primary underline-offset-2 hover:underline">
+            Full map →
+          </Link>
+        </div>
+        <div className="mt-6">
+          <MapCanvas
+            districts={districts.data ?? []}
+            height={360}
+            onSelect={(district) =>
+              district?.slug &&
+              navigate({ to: "/district/$slug", params: { slug: district.slug } })
+            }
+          />
+        </div>
+      </section>
+
+
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="flex flex-wrap items-end justify-between gap-3">

@@ -10,6 +10,7 @@
 import {
   MOCK_DISTRICTS,
   MOCK_ENTRIES,
+  MOCK_REPRESENTATIVES,
   MOCK_SCRAPE_JOBS,
   MOCK_USER,
   MOCK_VOTES,
@@ -22,6 +23,7 @@ const store = {
   entries: clone(MOCK_ENTRIES),
   votes: clone(MOCK_VOTES),
   scrapeJobs: clone(MOCK_SCRAPE_JOBS),
+  representatives: clone(MOCK_REPRESENTATIVES),
 };
 
 // Seed "my vote" on entries the demo user already voted on.
@@ -29,6 +31,7 @@ for (const vote of store.votes) {
   const entry = store.entries.find((e) => e.id === vote.entryId);
   if (entry) entry.myVote = vote.choice;
 }
+
 
 /* ---------------------------------------------------------------- demo flag */
 
@@ -55,6 +58,26 @@ function enableDemoMode() {
 function withDistrictName(entry) {
   const district = store.districts.find((d) => d.slug === entry.district);
   return { ...entry, districtName: entry.districtName ?? district?.name ?? entry.district };
+}
+
+function votesCastFor(slug) {
+  return store.entries
+    .filter((e) => e.district === slug)
+    .reduce((sum, e) => {
+      const t = e.tally ?? {};
+      return sum + (t.fulfilled ?? 0) + (t.not_fulfilled ?? 0) + (t.unsure ?? 0);
+    }, 0);
+}
+
+function sortEntries(entries, sort) {
+  const time = (value) => (value ? new Date(value).getTime() : 0);
+  const list = [...entries];
+  if (sort === "oldest") return list.sort((a, b) => time(a.promisedAt) - time(b.promisedAt));
+  if (sort === "deadline")
+    return list.sort(
+      (a, b) => (time(a.dueAt) || Infinity) - (time(b.dueAt) || Infinity),
+    );
+  return list.sort((a, b) => time(b.promisedAt) - time(a.promisedAt));
 }
 
 function voteEntry(id, choice) {
@@ -95,16 +118,35 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
   const query = new URLSearchParams(rawQuery);
   const verb = method.toUpperCase();
 
-  // GET /districts, GET /districts/:slug
+  // GET /districts, GET /districts/:slug, GET /districts/:slug/representatives
   if (segments[0] === "districts") {
-    if (segments.length === 1) return clone(store.districts);
+    if (segments.length === 1) {
+      return clone(
+        store.districts.map((d) => ({
+          ...d,
+          entryCount: store.entries.filter((e) => e.district === d.slug).length,
+          votesCast: votesCastFor(d.slug),
+        })),
+      );
+    }
+
     const district = store.districts.find((d) => d.slug === segments[1]);
     if (!district) return undefined;
+
+    if (segments.length === 3 && segments[2] === "representatives") {
+      return clone(store.representatives.filter((r) => r.district === district.slug));
+    }
+
     const entries = store.entries.filter((e) => e.district === district.slug);
-    return { ...clone(district), entryCount: entries.length };
+    return {
+      ...clone(district),
+      entryCount: entries.length,
+      votesCast: votesCastFor(district.slug),
+      grievanceUrl: district.grievanceUrl ?? "https://pgportal.gov.in",
+    };
   }
 
-  // GET /entries, GET /entries/:id, POST /entries/:id/vote
+  // GET /entries, GET /entries/:id, POST /entries/:id/vote(/request-otp)
   if (segments[0] === "entries") {
     if (segments.length === 1 && verb === "GET") {
       const district = query.get("district");
@@ -113,7 +155,7 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
         .filter((e) => (district ? e.district === district : true))
         .filter((e) => (category && category !== "all" ? e.category === category : true))
         .map(withDistrictName);
-      return clone(entries);
+      return clone(sortEntries(entries, query.get("sort")));
     }
 
     if (segments.length === 2 && verb === "GET") {
@@ -121,11 +163,27 @@ export function resolveMockRequest(path, { method = "GET", body } = {}) {
       return entry ? clone(withDistrictName(entry)) : undefined;
     }
 
+    // POST /entries/:id/vote/request-otp — a fresh code is required per vote.
+    if (
+      segments.length === 4 &&
+      segments[2] === "vote" &&
+      segments[3] === "request-otp" &&
+      verb === "POST"
+    ) {
+      return { ok: true, demo: true };
+    }
+
     if (segments.length === 3 && segments[2] === "vote" && verb === "POST") {
+      const entry = store.entries.find((e) => String(e.id) === segments[1]);
+      if (!entry) return undefined;
+      const isWithdrawal = (entry.myVote ?? null) === body?.choice;
+      // Demo mode accepts any 6-digit code; withdrawals need no code.
+      if (!isWithdrawal && !/^\d{6}$/.test(String(body?.otpCode ?? ""))) return undefined;
       const result = voteEntry(segments[1], body?.choice);
       return result ? clone(result) : undefined;
     }
   }
+
 
   // GET /votes/me
   if (segments[0] === "votes" && segments[1] === "me") {

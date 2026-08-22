@@ -9,19 +9,21 @@ function normalizeList(data) {
   return [];
 }
 
-/** GET /entries?district=<slug>&category=<category> */
-export function useEntries({ district, category } = {}) {
+/** GET /entries?district=<slug>&category=<category>&sort=<sort> */
+export function useEntries({ district, category, sort } = {}) {
   const params = new URLSearchParams();
   if (district) params.set("district", district);
   if (category && category !== "all") params.set("category", category);
+  if (sort) params.set("sort", sort);
   const qs = params.toString();
 
   return useQuery({
-    queryKey: ["entries", district ?? null, category ?? "all"],
+    queryKey: ["entries", district ?? null, category ?? "all", sort ?? "newest"],
     queryFn: async () => normalizeList(await apiRequest(`/entries${qs ? `?${qs}` : ""}`, { auth: false })),
     retry: 1,
   });
 }
+
 
 /** GET /entries/:id */
 export function useEntry(id) {

@@ -30,8 +30,9 @@ const sections = [
   },
   {
     heading: "How voting works",
-    body: "You verify a phone number once. That verification is bound to your device and to the single district you declare, so each person contributes one voice in the place they actually live. Every entry can be marked fulfilled, not fulfilled, or unsure.",
+    body: "You verify a phone number once. That verification is bound to your device and to the single district you declare, so each person contributes one voice in the place they actually live. Every entry can be marked fulfilled, not fulfilled, or unsure — and because each verdict matters, we send a fresh code to your verified phone every time you record one (withdrawing a vote needs no code). Each entry and district page also carries a grievance-portal button, so you can raise an issue with the responsible authority directly instead of only registering sentiment here.",
   },
+
   {
     heading: "Disclaimer",
     body: "The tallies on this site record crowd sentiment from self-declared residents. They are not audits, investigations, or legal adjudications, and they should not be read as findings of fact about any person or institution. Always check the linked source.",

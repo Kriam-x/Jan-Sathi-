@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { VoteOtpDialog } from "@/components/entries/VoteOtpDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useVote } from "@/hooks/useVote";
 import { formatDate, titleCase, VOTE_LABELS } from "@/lib/format";
@@ -10,12 +11,17 @@ const CHOICES = ["fulfilled", "not_fulfilled", "unsure"];
 
 /**
  * Compact promise card with inline voting, used on the home page.
- * Keeps its own tally copy so a vote updates immediately in list context.
+ * Keeps its own tally copy so a vote updates immediately in list context,
+ * and enforces the same district lock as the entry detail widget.
  */
 export function ProjectVoteCard({ entry }) {
   const entryId = String(entry.id ?? entry._id);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, district } = useAuth();
   const vote = useVote(entryId);
+  const [pendingChoice, setPendingChoice] = useState(null);
+
+  const entryDistrict = entry.district?.slug ?? entry.district ?? entry.districtSlug ?? null;
+  const sameDistrict = Boolean(district && entryDistrict && district === entryDistrict);
 
   const [state, setState] = useState({
     tally: { fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) },
@@ -24,7 +30,7 @@ export function ProjectVoteCard({ entry }) {
 
   const total = CHOICES.reduce((sum, choice) => sum + (state.tally[choice] ?? 0), 0);
 
-  const submit = (choice) => {
+  const submit = (choice, otpCode) => {
     const previous = state;
     const tally = { ...state.tally };
     if (state.myVote && tally[state.myVote] > 0) tally[state.myVote] -= 1;
@@ -32,16 +38,29 @@ export function ProjectVoteCard({ entry }) {
     if (next) tally[next] = (tally[next] ?? 0) + 1;
     setState({ tally, myVote: next });
 
-    vote.mutate(choice, {
-      onSuccess: (data) => {
-        if (data?.tally) setState({ tally: data.tally, myVote: data.myVote ?? null });
-        toast.success(next ? "Vote recorded." : "Vote withdrawn.");
+    vote.mutate(
+      { choice, otpCode },
+      {
+        onSuccess: (data) => {
+          if (data?.tally) setState({ tally: data.tally, myVote: data.myVote ?? null });
+          toast.success(next ? "Vote recorded." : "Vote withdrawn.");
+          setPendingChoice(null);
+        },
+        onError: (error) => {
+          setState(previous);
+          toast.error(error?.message ?? "Your vote could not be recorded.");
+        },
       },
-      onError: (error) => {
-        setState(previous);
-        toast.error(error?.message ?? "Your vote could not be recorded.");
-      },
-    });
+    );
+  };
+
+  // Withdrawing a vote records no new verdict, so it skips the fresh code.
+  const start = (choice) => {
+    if (state.myVote === choice) {
+      submit(choice);
+      return;
+    }
+    setPendingChoice(choice);
   };
 
   return (
@@ -86,7 +105,20 @@ export function ProjectVoteCard({ entry }) {
       </div>
 
       <div className="mt-auto pt-4">
-        {isAuthenticated ? (
+        {!isAuthenticated ? (
+          <Link
+            to="/auth/phone"
+            search={{ redirect: "/" }}
+            className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Verify phone to vote
+          </Link>
+        ) : !sameDistrict ? (
+          <p className="text-xs text-muted-foreground">
+            Voting is limited to your declared district
+            {district ? ` (${titleCase(district)})` : ""}.
+          </p>
+        ) : (
           <div className="flex flex-wrap gap-2">
             {CHOICES.map((choice) => {
               const active = state.myVote === choice;
@@ -95,7 +127,7 @@ export function ProjectVoteCard({ entry }) {
                   key={choice}
                   type="button"
                   disabled={vote.isPending}
-                  onClick={() => submit(choice)}
+                  onClick={() => start(choice)}
                   aria-pressed={active}
                   className={
                     active
@@ -108,16 +140,17 @@ export function ProjectVoteCard({ entry }) {
               );
             })}
           </div>
-        ) : (
-          <Link
-            to="/auth/signup"
-            search={{ redirect: "/" }}
-            className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-xs font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Sign up to vote
-          </Link>
         )}
       </div>
+
+      <VoteOtpDialog
+        open={Boolean(pendingChoice)}
+        onOpenChange={(next) => !next && setPendingChoice(null)}
+        entryId={entryId}
+        choice={pendingChoice}
+        submitting={vote.isPending}
+        onConfirm={(otpCode) => submit(pendingChoice, otpCode)}
+      />
     </article>
   );
 }

@@ -4,8 +4,10 @@ import { ExternalLink } from "lucide-react";
 import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { Loader } from "@/components/common/Loader";
 import { VoteWidget } from "@/components/entries/VoteWidget";
+import { useDistrict } from "@/hooks/useDistricts";
 import { useEntry } from "@/hooks/useEntries";
 import { formatCurrency, formatDate, titleCase } from "@/lib/format";
+
 
 export const Route = createFileRoute("/entries/$id")({
   head: () => ({
@@ -29,6 +31,9 @@ export const Route = createFileRoute("/entries/$id")({
 function EntryDetail() {
   const { id } = Route.useParams();
   const { data: entry, isPending, error } = useEntry(id);
+  const slugForGrievance = entry?.district?.slug ?? entry?.district ?? entry?.districtSlug;
+  const district = useDistrict(slugForGrievance ? String(slugForGrievance) : undefined);
+
 
   if (error) {
     return (
@@ -46,15 +51,18 @@ function EntryDetail() {
   }
 
   const districtSlug = entry.district?.slug ?? entry.district ?? entry.districtSlug;
+  const deadline = entry.dueAt ?? entry.deadline;
+  const detail = entry.detail ?? entry.details;
 
   const facts = [
     ["Category", entry.category ? titleCase(entry.category) : null],
     ["Promised on", entry.promisedAt ? formatDate(entry.promisedAt) : null],
-    ["Deadline", entry.deadline ? formatDate(entry.deadline) : null],
+    ["Deadline", deadline ? formatDate(deadline) : null],
     ["Budget", entry.budget !== undefined && entry.budget !== null ? formatCurrency(entry.budget, entry.currency) : null],
     ["Responsible", entry.responsible ?? entry.actor ?? null],
     ["Status", entry.status ? titleCase(entry.status) : null],
   ].filter(([, value]) => value);
+
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
@@ -76,11 +84,12 @@ function EntryDetail() {
           {entry.summary && (
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">{entry.summary}</p>
           )}
-          {entry.details && (
+          {detail && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-              {entry.details}
+              {detail}
             </p>
           )}
+
 
           {facts.length > 0 && (
             <dl className="mt-8 grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2">
@@ -112,7 +121,7 @@ function EntryDetail() {
         </article>
 
         <aside>
-          <VoteWidget entry={entry} />
+          <VoteWidget entry={entry} grievanceUrl={district.data?.grievanceUrl} />
         </aside>
       </div>
     </div>

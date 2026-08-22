@@ -102,7 +102,9 @@ export default function DistrictMap({ districts = [], onSelect, selectedSlug, he
             <Tooltip direction="top">
               {district.name ?? district.slug}
               {district.entryCount !== undefined ? ` — ${district.entryCount} entries` : ""}
+              {district.votesCast !== undefined ? ` · ${district.votesCast} votes` : ""}
             </Tooltip>
+
           </CircleMarker>
         ))}
       </MapContainer>
