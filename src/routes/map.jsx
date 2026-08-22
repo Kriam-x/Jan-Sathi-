@@ -72,7 +72,7 @@ function MapExplorer() {
           {isPending ? (
             <Loader label="Loading districts…" />
           ) : (
-            <ul className="mt-4 max-h-[26rem] space-y-1 overflow-y-auto">
+            <ul className="mt-4 max-h-26rem space-y-1 overflow-y-auto">
               {filtered.map((d) => (
                 <li key={String(d.slug ?? d.id)}>
                   <button

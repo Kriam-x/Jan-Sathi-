@@ -21,12 +21,15 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-[1100] border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
-        <Link to="/" className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight">
-          <Landmark className="h-4 w-4 text-primary" aria-hidden="true" />
-          Civic Tracker
-        </Link>
+   <header className="sticky top-0 z-1100 m-0 border-b border-border bg-background/90 backdrop-blur mt-2 b-2">
+  <div className="flex h-14 w-full items-center text-3xl justify-between gap-4 px-6">   
+     <Link
+  to="/"
+  className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight"
+>
+  <Landmark className="h-4 w-4 text-primary" aria-hidden="true" />
+  Jan-sakshi
+</Link>
 
         <nav className="hidden items-center gap-1 sm:flex" aria-label="Main">
           {navLinks.map((link) => (

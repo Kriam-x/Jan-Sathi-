@@ -22,7 +22,7 @@ function centroidOf(district) {
 function ZoomPresets() {
   const map = useMap();
   return (
-    <div className="absolute right-3 top-3 z-[500] flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm">
+    <div className="absolute right-3 top-3 z-500 flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm">
       {ZOOM_PRESETS.map((preset) => (
         <button
           key={preset.label}

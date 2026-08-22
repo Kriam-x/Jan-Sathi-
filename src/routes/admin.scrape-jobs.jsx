@@ -126,7 +126,7 @@ function ScrapeQueue() {
       </div>
 
       {activeId && (
-        <div className="fixed inset-0 z-[1200] flex justify-end bg-foreground/20">
+        <div className="fixed inset-0 z-1200 flex justify-end bg-foreground/20">
           <div className="h-full w-full max-w-md overflow-y-auto border-l border-border bg-background p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-foreground">Edit draft</h2>
