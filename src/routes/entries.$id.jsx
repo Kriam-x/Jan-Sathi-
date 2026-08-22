@@ -3,9 +3,11 @@ import { ExternalLink } from "lucide-react";
 
 import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { Loader } from "@/components/common/Loader";
+import { SocialWorkersList } from "@/components/district/SocialWorkersList";
 import { VoteWidget } from "@/components/entries/VoteWidget";
 import { useDistrict } from "@/hooks/useDistricts";
 import { useEntry } from "@/hooks/useEntries";
+import { useSocialWorkers } from "@/hooks/useSocialWorkers";
 import { formatCurrency, formatDate, titleCase } from "@/lib/format";
 
 
@@ -33,6 +35,10 @@ function EntryDetail() {
   const { data: entry, isPending, error } = useEntry(id);
   const slugForGrievance = entry?.district?.slug ?? entry?.district ?? entry?.districtSlug;
   const district = useDistrict(slugForGrievance ? String(slugForGrievance) : undefined);
+  const socialWorkers = useSocialWorkers({
+    district: slugForGrievance ? String(slugForGrievance) : undefined,
+    field: entry?.category,
+  });
 
 
   if (error) {
@@ -120,8 +126,9 @@ function EntryDetail() {
           </p>
         </article>
 
-        <aside>
+        <aside className="space-y-6">
           <VoteWidget entry={entry} grievanceUrl={district.data?.grievanceUrl} />
+          <SocialWorkersList workers={socialWorkers.data ?? []} />
         </aside>
       </div>
     </div>
