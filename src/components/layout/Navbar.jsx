@@ -52,12 +52,20 @@ export function Navbar() {
               Sign out
             </button>
           ) : (
-            <Link
-              to="/auth/phone"
-              className="hidden h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
-            >
-              Verify phone
-            </Link>
+            <>
+              <Link
+                to="/auth/phone"
+                className="hidden h-9 items-center rounded-md border border-border px-3 text-sm text-foreground transition-colors hover:bg-accent sm:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/auth/signup"
+                className="hidden h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
+              >
+                Sign up
+              </Link>
+            </>
           )}
           <button
             type="button"
@@ -94,13 +102,22 @@ export function Navbar() {
               Sign out
             </button>
           ) : (
-            <Link
-              to="/auth/phone"
-              onClick={() => setOpen(false)}
-              className="block rounded-md px-2 py-2 text-sm font-medium text-primary"
-            >
-              Verify phone
-            </Link>
+            <>
+              <Link
+                to="/auth/signup"
+                onClick={() => setOpen(false)}
+                className="block rounded-md px-2 py-2 text-sm font-medium text-primary"
+              >
+                Sign up
+              </Link>
+              <Link
+                to="/auth/phone"
+                onClick={() => setOpen(false)}
+                className="block rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-accent"
+              >
+                Sign in with phone
+              </Link>
+            </>
           )}
         </nav>
       )}

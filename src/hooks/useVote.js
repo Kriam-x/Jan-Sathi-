@@ -37,6 +37,7 @@ export function useVote(entryId) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["entry", entryId] });
       queryClient.invalidateQueries({ queryKey: ["vote-history"] });
+      queryClient.invalidateQueries({ queryKey: ["entries"] });
     },
   });
 }
