@@ -35,6 +35,12 @@ export function SocialWorkersList({ workers = [], compact = false }) {
             {!compact && worker.about && (
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{worker.about}</p>
             )}
+            {!compact && worker.pastExperience && (
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Past work: </span>
+                {worker.pastExperience}
+              </p>
+            )}
             {(worker.fields ?? []).length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {worker.fields.map((field) => (
