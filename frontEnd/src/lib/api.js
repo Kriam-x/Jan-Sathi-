@@ -43,11 +43,8 @@ export async function apiRequest(path, { method = "GET", body, headers = {}, aut
       headers: finalHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch {
-    // Backend unreachable: serve the demo dataset when this path is mocked.
-    const mocked = mockFallback(path, { method, body });
-    if (mocked !== undefined) return mocked;
-    throw new ApiError("Could not reach the Civic Tracker API. Is the backend running?", 0);
+  } catch (err) {
+    throw new ApiError(err?.message || "Could not reach the Civic Tracker API. Is the backend running?", 0);
   }
 
   const text = await res.text();
@@ -61,11 +58,6 @@ export async function apiRequest(path, { method = "GET", body, headers = {}, aut
   }
 
   if (!res.ok) {
-    // Backend is up but broken (5xx): the demo dataset keeps the UI usable.
-    if (res.status >= 500) {
-      const mocked = mockFallback(path, { method, body });
-      if (mocked !== undefined) return mocked;
-    }
     const message =
       (payload && (payload.message || payload.error)) || `Request failed (${res.status})`;
     throw new ApiError(message, res.status, payload);

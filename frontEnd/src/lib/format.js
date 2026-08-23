@@ -31,6 +31,9 @@ export const VOTE_LABELS = {
 
 export function titleCase(value) {
   if (!value) return "";
+  if (typeof value === "object") {
+    value = value.name || value.title || value.code || value.slug || "";
+  }
   return String(value)
     .replace(/[-_]/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());

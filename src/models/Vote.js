@@ -23,7 +23,7 @@ const voteSchema = new Schema(
     districtAtVote: {
       type: Schema.Types.ObjectId,
       ref: "District",
-      required: true
+      default: null
     }
   },
   {

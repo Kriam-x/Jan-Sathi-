@@ -5,6 +5,7 @@ import { apiRequest } from "@/lib/api";
 function normalizeList(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.entries)) return data.entries;
+  if (Array.isArray(data?.votes)) return data.votes;
   if (Array.isArray(data?.data)) return data.data;
   return [];
 }
@@ -19,18 +20,17 @@ export function useEntries({ district, category, sort } = {}) {
 
   return useQuery({
     queryKey: ["entries", district ?? null, category ?? "all", sort ?? "newest"],
-    queryFn: async () => normalizeList(await apiRequest(`/entries${qs ? `?${qs}` : ""}`, { auth: false })),
+    queryFn: async () => normalizeList(await apiRequest(`/entries${qs ? `?${qs}` : ""}`)),
     retry: 1,
   });
 }
-
 
 /** GET /entries/:id */
 export function useEntry(id) {
   return useQuery({
     queryKey: ["entry", id],
     queryFn: async () => {
-      const res = await apiRequest(`/entries/${id}`, { auth: false });
+      const res = await apiRequest(`/entries/${id}`);
       const entryObj = res?.entry ?? res?.data?.entry ?? res?.data ?? res;
       return entryObj;
     },

@@ -212,19 +212,40 @@ export const getEntries = asyncHandler(async (req, res) => {
 
   // If user is authenticated, batch query user's votes for these entries
   let userVotesMap = {};
-  if (req.user && rawEntries.length > 0) {
-    const entryIds = rawEntries.map((e) => e._id);
+  const entryIds = rawEntries.map((e) => e._id);
+
+  if (req.user && entryIds.length > 0) {
     const votes = await Vote.find({ user: req.user._id, entry: { $in: entryIds } }).lean();
     votes.forEach((v) => {
       userVotesMap[v.entry.toString()] = v.vote;
     });
   }
 
+  // Batch aggregate authoritative live votes directly from Vote collection in MongoDB Atlas
+  const voteCounts = entryIds.length > 0 ? await Vote.aggregate([
+    { $match: { entry: { $in: entryIds } } },
+    { $group: { _id: { entry: "$entry", vote: "$vote" }, count: { $sum: 1 } } }
+  ]) : [];
+
+  const entryVoteSummaryMap = {};
+  voteCounts.forEach((item) => {
+    const eId = item._id.entry.toString();
+    const vChoice = item._id.vote;
+    if (!entryVoteSummaryMap[eId]) {
+      entryVoteSummaryMap[eId] = { fulfilled: 0, not_fulfilled: 0, unsure: 0, totalVotes: 0 };
+    }
+    if (vChoice === "fulfilled" || vChoice === "not_fulfilled") {
+      entryVoteSummaryMap[eId][vChoice] = item.count;
+    }
+    entryVoteSummaryMap[eId].totalVotes += item.count;
+  });
+
   // Map userVote status onto entry items with frontend compatibility fields
   const entries = rawEntries.map((entry) => {
     const userVoteChoice = userVotesMap[entry._id.toString()] || null;
-    const distName = entry.district?.name || "Central Delhi";
-    const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-central";
+    const distName = entry.district?.name || "New Delhi";
+    const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-new-delhi";
+    const voteSummary = entryVoteSummaryMap[entry._id.toString()] || { fulfilled: 0, not_fulfilled: 0, unsure: 0, totalVotes: 0 };
     return {
       ...entry,
       id: entry._id.toString(),
@@ -233,9 +254,12 @@ export const getEntries = asyncHandler(async (req, res) => {
       districtSlug: distSlug,
       district: distName,
       promisedAt: entry.datePublished || entry.createdAt,
-      hasVoted: !!userVoteChoice,
+      hasVoted: Boolean(userVoteChoice),
       userVote: userVoteChoice,
-      tally: entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0 }
+      myVote: userVoteChoice,
+      voteSummary,
+      tally: voteSummary,
+      totalVotes: voteSummary.totalVotes
     };
   });
 
@@ -322,6 +346,19 @@ export const getEntryById = asyncHandler(async (req, res) => {
   const distName = entry.district?.name || "New Delhi";
   const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-new-delhi";
 
+  // Compute live vote counts directly from Vote collection in MongoDB Atlas
+  const [fulfilledCount, notFulfilledCount] = await Promise.all([
+    Vote.countDocuments({ entry: entry._id, vote: "fulfilled" }),
+    Vote.countDocuments({ entry: entry._id, vote: "not_fulfilled" })
+  ]);
+  const liveTotal = fulfilledCount + notFulfilledCount;
+  const voteSummary = {
+    fulfilled: fulfilledCount,
+    not_fulfilled: notFulfilledCount,
+    unsure: 0,
+    totalVotes: liveTotal
+  };
+
   const mappedEntry = {
     ...entry,
     id: entry._id.toString(),
@@ -333,9 +370,12 @@ export const getEntryById = asyncHandler(async (req, res) => {
     promisedAt: entry.datePublished || entry.createdAt,
     hasVoted: !!userVote,
     userVote,
+    myVote: userVote,
     canVote,
     lockReason,
-    tally: entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0 }
+    voteSummary,
+    tally: voteSummary,
+    totalVotes: liveTotal
   };
 
   return res.status(200).json(
@@ -345,9 +385,12 @@ export const getEntryById = asyncHandler(async (req, res) => {
         ...mappedEntry,
         entry: mappedEntry,
         userVote,
+        myVote: userVote,
         hasVoted: !!userVote,
         canVote,
-        lockReason
+        lockReason,
+        voteSummary,
+        tally: voteSummary
       },
       "Entry details fetched successfully."
     )

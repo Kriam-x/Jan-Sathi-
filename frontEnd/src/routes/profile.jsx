@@ -31,6 +31,11 @@ function Profile() {
   const { user, district, isVerified, signOut } = useAuth();
   const history = useVoteHistory(true);
 
+  // Safely extract district name and slug
+  const districtObj = typeof district === "object" && district !== null ? district : null;
+  const districtName = districtObj?.name || (typeof district === "string" ? titleCase(district) : "New Delhi");
+  const districtSlug = districtObj?.code ? districtObj.code.toLowerCase() : (districtObj?.slug || (typeof district === "string" ? district.toLowerCase() : "dl-new-delhi"));
+
   return (
     <div className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="font-display text-3xl tracking-tight text-foreground">Your profile</h1>
@@ -46,10 +51,10 @@ function Profile() {
             {district ? (
               <Link
                 to="/district/$slug"
-                params={{ slug: String(district) }}
+                params={{ slug: districtSlug }}
                 className="text-primary hover:underline"
               >
-                {titleCase(String(district))}
+                {districtName}
               </Link>
             ) : (
               "Not set"
@@ -65,7 +70,7 @@ function Profile() {
         </div>
       </dl>
 
-      <h2 className="mt-10 text-base font-semibold text-foreground">Your votes</h2>
+      <h2 className="mt-10 text-base font-semibold text-foreground">Your recorded votes</h2>
       <div className="mt-4">
         {history.error ? (
           <ErrorBanner error={history.error} title="Vote history could not be loaded" />
@@ -78,23 +83,32 @@ function Profile() {
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-card">
             {history.data.map((vote) => {
-              const entryId = String(vote.entryId ?? vote.entry?.id ?? vote.entry);
+              const entryId = String(vote.entry?._id ?? vote.entry?.id ?? vote.entryId ?? vote.entry);
+              const entryTitle = vote.entry?.title ?? `Entry ${entryId}`;
+              const voteChoice = vote.vote ?? vote.choice;
+              const voteTime = vote.updatedAt ?? vote.createdAt ?? vote.votedAt;
               return (
-                <li key={String(vote.id ?? entryId)} className="flex items-center justify-between gap-4 px-5 py-4">
-                  <div>
+                <li key={String(vote._id ?? vote.id ?? entryId)} className="flex items-center justify-between gap-4 px-5 py-4">
+                  <div className="min-w-0 flex-1">
                     <Link
                       to="/entries/$id"
                       params={{ id: entryId }}
-                      className="text-sm font-medium text-card-foreground hover:underline"
+                      className="line-clamp-2 text-sm font-medium text-card-foreground hover:underline"
                     >
-                      {vote.entry?.title ?? `Entry ${entryId}`}
+                      {entryTitle}
                     </Link>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatDate(vote.createdAt ?? vote.votedAt)}
+                      Voted on {formatDate(voteTime)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
-                    {VOTE_LABELS[vote.choice] ?? titleCase(vote.choice)}
+                  <span
+                    className={
+                      voteChoice === "fulfilled"
+                        ? "shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                        : "shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-600 dark:text-amber-400"
+                    }
+                  >
+                    {VOTE_LABELS[voteChoice] ?? titleCase(voteChoice)}
                   </span>
                 </li>
               );

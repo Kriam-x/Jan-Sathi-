@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Vote } from "../models/Vote.js";
 import { Entry } from "../models/Entry.js";
 import { User } from "../models/User.js";
@@ -119,14 +120,58 @@ export const castVote = asyncHandler(async (req, res) => {
     throw new ApiError(401, "User not found.");
   }
 
-  if (!newVoteChoice) {
-    throw new ApiError(400, "Vote choice is required.");
-  }
+  const isWithdrawal =
+    newVoteChoice === "withdraw" ||
+    newVoteChoice === "revoke" ||
+    newVoteChoice === "none" ||
+    newVoteChoice === null ||
+    newVoteChoice === undefined ||
+    newVoteChoice === "";
 
-  // 1. Fetch entry
-  const entry = await Entry.findById(entryId).populate("district");
+  // 1. Fetch entry (by ObjectId or tenderId)
+  let entry = null;
+  if (mongoose.isValidObjectId(entryId)) {
+    entry = await Entry.findById(entryId).populate("district");
+  }
+  if (!entry) {
+    entry = await Entry.findOne({ tenderId: entryId }).populate("district");
+  }
   if (!entry) {
     throw new ApiError(404, "Entry not found.");
+  }
+
+  // Fast-path: When withdrawing/revoking, delete immediately and recalculate tallies
+  if (isWithdrawal) {
+    const existingVote = await Vote.findOne({ user: user._id, entry: entry._id });
+    if (existingVote) {
+      await Vote.deleteOne({ _id: existingVote._id });
+    }
+
+    // Calculate authoritative vote counts directly from Vote collection in MongoDB
+    const [fulfilled, not_fulfilled] = await Promise.all([
+      Vote.countDocuments({ entry: entry._id, vote: "fulfilled" }),
+      Vote.countDocuments({ entry: entry._id, vote: "not_fulfilled" })
+    ]);
+    const totalVotes = fulfilled + not_fulfilled;
+    const voteSummary = { fulfilled, not_fulfilled, unsure: 0, totalVotes };
+
+    // Persist updated vote summary on Entry in MongoDB Atlas
+    await Entry.updateOne({ _id: entry._id }, { $set: { voteSummary } });
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          vote: null,
+          voteSummary,
+          tally: voteSummary,
+          myVote: null,
+          userVote: null,
+          hasVoted: false
+        },
+        "Vote securely revoked and withdrawn from database."
+      )
+    );
   }
 
   // 2. User district resolution & auto-assignment
@@ -175,62 +220,53 @@ export const castVote = asyncHandler(async (req, res) => {
     }
   }
 
-  // 6. Check existing vote for unique compound index (user, entry)
+  // 6. Persist / Revoke Vote in MongoDB
+  const districtId = user.district?._id || user.district || entry.district?._id || entry.district;
   const existingVote = await Vote.findOne({ user: user._id, entry: entry._id });
 
-  let updatedVote;
-  const voteSummary = entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0, totalVotes: 0 };
+  let updatedVote = null;
 
-  if (existingVote) {
-    const oldVoteChoice = existingVote.vote;
-
-    if (oldVoteChoice === newVoteChoice) {
-      // Toggle off / withdraw vote
-      if (voteSummary[oldVoteChoice] > 0) {
-        voteSummary[oldVoteChoice] -= 1;
-        voteSummary.totalVotes = Math.max(0, (voteSummary.totalVotes || 1) - 1);
-      }
+  if (isWithdrawal) {
+    if (existingVote) {
       await Vote.deleteOne({ _id: existingVote._id });
-      updatedVote = null;
-    } else {
-      // Change vote choice
-      if (voteSummary[oldVoteChoice] > 0) {
-        voteSummary[oldVoteChoice] -= 1;
-      }
-      voteSummary[newVoteChoice] = (voteSummary[newVoteChoice] || 0) + 1;
-
-      existingVote.vote = newVoteChoice;
-      existingVote.districtAtVote = user.district;
-      updatedVote = await existingVote.save();
     }
+  } else if (existingVote) {
+    existingVote.vote = newVoteChoice;
+    existingVote.districtAtVote = districtId;
+    updatedVote = await existingVote.save();
   } else {
     // Brand new vote
     updatedVote = await Vote.create({
       user: user._id,
       entry: entry._id,
       vote: newVoteChoice,
-      districtAtVote: user.district
+      districtAtVote: districtId
     });
-
-    voteSummary[newVoteChoice] = (voteSummary[newVoteChoice] || 0) + 1;
-    voteSummary.totalVotes = (voteSummary.totalVotes || 0) + 1;
   }
 
-  // Persist updated vote summary on Entry
-  entry.voteSummary = voteSummary;
-  await entry.save();
+  // Calculate authoritative vote counts directly from Vote collection in MongoDB
+  const [fulfilled, not_fulfilled] = await Promise.all([
+    Vote.countDocuments({ entry: entry._id, vote: "fulfilled" }),
+    Vote.countDocuments({ entry: entry._id, vote: "not_fulfilled" })
+  ]);
+  const totalVotes = fulfilled + not_fulfilled;
+  const voteSummary = { fulfilled, not_fulfilled, unsure: 0, totalVotes };
+
+  // Persist updated vote summary on Entry in MongoDB Atlas
+  await Entry.updateOne({ _id: entry._id }, { $set: { voteSummary } });
 
   return res.status(200).json(
     new ApiResponse(
       200,
       {
         vote: updatedVote,
-        voteSummary: entry.voteSummary,
-        tally: entry.voteSummary,
-        myVote: newVoteChoice,
-        hasVoted: true
+        voteSummary,
+        tally: voteSummary,
+        myVote: isWithdrawal ? null : newVoteChoice,
+        userVote: isWithdrawal ? null : newVoteChoice,
+        hasVoted: !isWithdrawal
       },
-      "Vote verified via OTP and recorded successfully."
+      isWithdrawal ? "Vote securely revoked and withdrawn from database." : "Vote recorded and saved to database successfully."
     )
   );
 });

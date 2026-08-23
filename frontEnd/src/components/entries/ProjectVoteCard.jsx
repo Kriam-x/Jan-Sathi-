@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useVote } from "@/hooks/useVote";
 import { formatDate, isSameDistrict, titleCase, VOTE_LABELS } from "@/lib/format";
 
-const CHOICES = ["fulfilled", "not_fulfilled", "unsure"];
+const CHOICES = ["fulfilled", "not_fulfilled"];
 
 /**
  * Compact promise card with inline voting, used on the home page.
@@ -19,34 +19,75 @@ export function ProjectVoteCard({ entry }) {
   const vote = useVote(entryId);
 
   const sameDistrict = isSameDistrict(district, entry) || !district;
+  const initialVote = entry.myVote ?? entry.userVote ?? (entry.hasVoted ? "fulfilled" : null);
+  const initialTally = entry.tally ?? entry.voteSummary ?? { fulfilled: 0, not_fulfilled: 0 };
 
-  const [state, setState] = useState({
-    tally: { fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) },
-    myVote: entry.myVote ?? null,
-  });
+  const [selectedChoice, setSelectedChoice] = useState(initialVote || "fulfilled");
+  const [confirmedVote, setConfirmedVote] = useState(initialVote);
+  const [tally, setTally] = useState(initialTally);
 
-  const total = CHOICES.reduce((sum, choice) => sum + (state.tally[choice] ?? 0), 0);
+  // Sync state whenever entry data loads, updates, or refreshes from API
+  useEffect(() => {
+    const existingVote = entry.myVote ?? entry.userVote ?? (entry.hasVoted ? "fulfilled" : null);
+    if (existingVote) {
+      setConfirmedVote(existingVote);
+      setSelectedChoice(existingVote);
+    } else if (entry.hasVoted === false) {
+      setConfirmedVote(null);
+    }
+    const currentTally = entry.tally ?? entry.voteSummary;
+    if (currentTally) {
+      setTally({
+        fulfilled: currentTally.fulfilled ?? 0,
+        not_fulfilled: currentTally.not_fulfilled ?? 0,
+      });
+    }
+  }, [entry.id, entry._id, entry.myVote, entry.userVote, entry.hasVoted, entry.tally, entry.voteSummary]);
 
-  const handleVote = (choice) => {
-    const previous = state;
-    const isWithdrawing = state.myVote === choice;
-    const next = isWithdrawing ? null : choice;
-    const tally = { ...state.tally };
+  const total = (tally.fulfilled ?? 0) + (tally.not_fulfilled ?? 0);
 
-    if (state.myVote && tally[state.myVote] > 0) tally[state.myVote] -= 1;
-    if (next) tally[next] = (tally[next] ?? 0) + 1;
-    setState({ tally, myVote: next });
+  const submitVote = () => {
+    if (!selectedChoice) return;
 
     vote.mutate(
-      { choice: next || choice },
+      { choice: selectedChoice },
       {
         onSuccess: (data) => {
-          if (data?.tally) setState({ tally: data.tally, myVote: data.myVote ?? null });
-          toast.success(next ? `Voted ${VOTE_LABELS[choice]}.` : "Vote withdrawn.");
+          if (data?.tally || data?.voteSummary) {
+            setTally(data.tally ?? data.voteSummary);
+          } else {
+            const nextTally = { ...tally };
+            if (confirmedVote && nextTally[confirmedVote] > 0) nextTally[confirmedVote] -= 1;
+            nextTally[selectedChoice] = (nextTally[selectedChoice] || 0) + 1;
+            setTally(nextTally);
+          }
+          setConfirmedVote(selectedChoice);
+          toast.success(`Vote submitted: ${VOTE_LABELS[selectedChoice]}`);
         },
         onError: (error) => {
-          setState(previous);
-          toast.error(error?.message ?? "Your vote could not be recorded.");
+          toast.error(error?.message ?? "Could not save your vote.");
+        },
+      },
+    );
+  };
+
+  const withdrawVote = () => {
+    vote.mutate(
+      { choice: "withdraw" },
+      {
+        onSuccess: (data) => {
+          if (data?.tally || data?.voteSummary) {
+            setTally(data.tally ?? data.voteSummary);
+          } else {
+            const nextTally = { ...tally };
+            if (confirmedVote && nextTally[confirmedVote] > 0) nextTally[confirmedVote] -= 1;
+            setTally(nextTally);
+          }
+          setConfirmedVote(null);
+          toast.success("Vote withdrawn.");
+        },
+        onError: (error) => {
+          toast.error(error?.message ?? "Could not withdraw vote.");
         },
       },
     );
@@ -73,25 +114,42 @@ export function ProjectVoteCard({ entry }) {
         Promised {formatDate(entry.promisedAt)} · {titleCase(entry.status)}
       </p>
 
-      <div className="mt-4 space-y-2">
-        {CHOICES.map((choice) => {
-          const count = state.tally[choice] ?? 0;
-          const pct = total ? Math.round((count / total) * 100) : 0;
-          return (
-            <div key={choice}>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{VOTE_LABELS[choice]}</span>
-                <span>
-                  {count} · {pct}%
-                </span>
+      {confirmedVote ? (
+        <div className="mt-4 space-y-2">
+          {CHOICES.map((choice) => {
+            const count = tally[choice] ?? 0;
+            const pct = total ? Math.round((count / total) * 100) : 0;
+            const isUserChoice = confirmedVote === choice;
+            return (
+              <div key={choice}>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span className={isUserChoice ? "font-medium text-foreground" : ""}>
+                    {VOTE_LABELS[choice]} {isUserChoice ? "✓" : ""}
+                  </span>
+                  <span>
+                    {count} · {pct}%
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={
+                      choice === "fulfilled"
+                        ? "h-full rounded-full bg-emerald-500 transition-all duration-300"
+                        : "h-full rounded-full bg-amber-500 transition-all duration-300"
+                    }
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+          <span>Votes recorded:</span>
+          <span className="font-semibold text-foreground">{total} {total === 1 ? "vote" : "votes"}</span>
+        </div>
+      )}
 
       <div className="mt-auto pt-4">
         {!isAuthenticated ? (
@@ -108,26 +166,46 @@ export function ProjectVoteCard({ entry }) {
             {district ? ` (${typeof district === "object" ? district.name : titleCase(district)})` : ""}.
           </p>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {CHOICES.map((choice) => {
-              const active = state.myVote === choice;
-              return (
-                <button
-                  key={choice}
-                  type="button"
-                  disabled={vote.isPending}
-                  onClick={() => handleVote(choice)}
-                  aria-pressed={active}
-                  className={
-                    active
-                      ? "inline-flex h-9 items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-sm"
-                      : "inline-flex h-9 items-center rounded-md border border-border px-3 text-xs text-foreground transition-colors hover:bg-accent disabled:opacity-50"
-                  }
-                >
-                  {VOTE_LABELS[choice]}
-                </button>
-              );
-            })}
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              {CHOICES.map((choice) => {
+                const isSelected = selectedChoice === choice;
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    onClick={() => setSelectedChoice(choice)}
+                    className={
+                      isSelected
+                        ? "inline-flex h-8 items-center justify-center rounded-md bg-primary px-2 text-[11px] font-medium text-primary-foreground shadow-sm ring-1 ring-primary"
+                        : "inline-flex h-8 items-center justify-center rounded-md border border-border px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+                    }
+                  >
+                    {VOTE_LABELS[choice]}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              disabled={vote.isPending || !selectedChoice}
+              onClick={submitVote}
+              className="flex h-8 w-full items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {vote.isPending ? "Saving…" : confirmedVote ? "Update Vote" : "Submit Vote"}
+            </button>
+
+            {confirmedVote && (
+              <button
+                type="button"
+                disabled={vote.isPending}
+                onClick={withdrawVote}
+                className="w-full text-center text-[11px] text-muted-foreground hover:text-foreground hover:underline"
+              >
+                Withdraw vote
+              </button>
+            )}
           </div>
         )}
       </div>
