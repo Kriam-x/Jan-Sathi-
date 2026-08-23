@@ -2,10 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { VoteOtpDialog } from "@/components/entries/VoteOtpDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useVote } from "@/hooks/useVote";
-import { formatDate, titleCase, VOTE_LABELS } from "@/lib/format";
+import { formatDate, isSameDistrict, titleCase, VOTE_LABELS } from "@/lib/format";
 
 const CHOICES = ["fulfilled", "not_fulfilled", "unsure"];
 
@@ -18,10 +17,8 @@ export function ProjectVoteCard({ entry }) {
   const entryId = String(entry.id ?? entry._id);
   const { isAuthenticated, district } = useAuth();
   const vote = useVote(entryId);
-  const [pendingChoice, setPendingChoice] = useState(null);
 
-  const entryDistrict = entry.district?.slug ?? entry.district ?? entry.districtSlug ?? null;
-  const sameDistrict = Boolean(district && entryDistrict && district === entryDistrict);
+  const sameDistrict = isSameDistrict(district, entry) || !district;
 
   const [state, setState] = useState({
     tally: { fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) },
@@ -30,21 +27,22 @@ export function ProjectVoteCard({ entry }) {
 
   const total = CHOICES.reduce((sum, choice) => sum + (state.tally[choice] ?? 0), 0);
 
-  const submit = (choice, otpCode) => {
+  const handleVote = (choice) => {
     const previous = state;
+    const isWithdrawing = state.myVote === choice;
+    const next = isWithdrawing ? null : choice;
     const tally = { ...state.tally };
+
     if (state.myVote && tally[state.myVote] > 0) tally[state.myVote] -= 1;
-    const next = state.myVote === choice ? null : choice;
     if (next) tally[next] = (tally[next] ?? 0) + 1;
     setState({ tally, myVote: next });
 
     vote.mutate(
-      { choice, otpCode },
+      { choice: next || choice },
       {
         onSuccess: (data) => {
           if (data?.tally) setState({ tally: data.tally, myVote: data.myVote ?? null });
-          toast.success(next ? "Vote recorded." : "Vote withdrawn.");
-          setPendingChoice(null);
+          toast.success(next ? `Voted ${VOTE_LABELS[choice]}.` : "Vote withdrawn.");
         },
         onError: (error) => {
           setState(previous);
@@ -52,15 +50,6 @@ export function ProjectVoteCard({ entry }) {
         },
       },
     );
-  };
-
-  // Withdrawing a vote records no new verdict, so it skips the fresh code.
-  const start = (choice) => {
-    if (state.myVote === choice) {
-      submit(choice);
-      return;
-    }
-    setPendingChoice(choice);
   };
 
   return (
@@ -116,7 +105,7 @@ export function ProjectVoteCard({ entry }) {
         ) : !sameDistrict ? (
           <p className="text-xs text-muted-foreground">
             Voting is limited to your declared district
-            {district ? ` (${titleCase(district)})` : ""}.
+            {district ? ` (${typeof district === "object" ? district.name : titleCase(district)})` : ""}.
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -127,11 +116,11 @@ export function ProjectVoteCard({ entry }) {
                   key={choice}
                   type="button"
                   disabled={vote.isPending}
-                  onClick={() => start(choice)}
+                  onClick={() => handleVote(choice)}
                   aria-pressed={active}
                   className={
                     active
-                      ? "inline-flex h-9 items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground"
+                      ? "inline-flex h-9 items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-sm"
                       : "inline-flex h-9 items-center rounded-md border border-border px-3 text-xs text-foreground transition-colors hover:bg-accent disabled:opacity-50"
                   }
                 >
@@ -142,15 +131,6 @@ export function ProjectVoteCard({ entry }) {
           </div>
         )}
       </div>
-
-      <VoteOtpDialog
-        open={Boolean(pendingChoice)}
-        onOpenChange={(next) => !next && setPendingChoice(null)}
-        entryId={entryId}
-        choice={pendingChoice}
-        submitting={vote.isPending}
-        onConfirm={(otpCode) => submit(pendingChoice, otpCode)}
-      />
     </article>
   );
 }

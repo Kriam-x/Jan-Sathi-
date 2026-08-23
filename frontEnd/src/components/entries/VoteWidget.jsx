@@ -3,49 +3,48 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { GrievanceButton } from "@/components/common/GrievanceButton";
-import { VoteOtpDialog } from "@/components/entries/VoteOtpDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useVote } from "@/hooks/useVote";
-import { VOTE_LABELS } from "@/lib/format";
+import { isSameDistrict, titleCase, VOTE_LABELS } from "@/lib/format";
 
-const CHOICES = ["fulfilled", "not_fulfilled", "unsure"];
+const CHOICES = ["fulfilled", "not_fulfilled"];
 
 export function VoteWidget({ entry, grievanceUrl }) {
   const entryId = String(entry.id ?? entry._id);
   const { isAuthenticated, district } = useAuth();
   const vote = useVote(entryId);
-  const [pendingChoice, setPendingChoice] = useState(null);
 
-  const entryDistrict = entry.district?.slug ?? entry.district ?? entry.districtSlug ?? null;
-  const sameDistrict = Boolean(district && entryDistrict && district === entryDistrict);
-  const tally = { fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) };
+  const sameDistrict = isSameDistrict(district, entry) || !district;
+  const [currentVote, setCurrentVote] = useState(entry.myVote ?? entry.userVote ?? null);
+  const [tally, setTally] = useState({ fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) });
   const total = CHOICES.reduce((sum, c) => sum + (tally[c] ?? 0), 0);
 
-  // Withdrawing an existing vote records no new verdict, so it skips the code.
-  const start = (choice) => {
-    if (entry.myVote === choice) {
-      vote.mutate(
-        { choice },
-        {
-          onError: (error) => toast.error(error?.message ?? "Your vote could not be withdrawn."),
-          onSuccess: () => toast.success("Vote withdrawn."),
-        },
-      );
-      return;
-    }
-    setPendingChoice(choice);
-  };
+  const handleVote = (choice) => {
+    const isWithdrawing = currentVote === choice;
+    const nextChoice = isWithdrawing ? null : choice;
+    
+    // Optimistic tally update
+    const nextTally = { ...tally };
+    if (currentVote && nextTally[currentVote] > 0) nextTally[currentVote] -= 1;
+    if (nextChoice) nextTally[nextChoice] = (nextTally[nextChoice] || 0) + 1;
+    
+    setCurrentVote(nextChoice);
+    setTally(nextTally);
 
-  const confirm = (otpCode) => {
     vote.mutate(
-      { choice: pendingChoice, otpCode },
+      { choice: nextChoice || choice },
       {
-        onError: (error) => toast.error(error?.message ?? "Your vote could not be recorded."),
-        onSuccess: () => {
-          toast.success("Vote recorded.");
-          setPendingChoice(null);
+        onSuccess: (data) => {
+          if (data?.tally) setTally(data.tally);
+          toast.success(isWithdrawing ? "Vote withdrawn." : `Voted ${VOTE_LABELS[choice]}.`);
         },
-      },
+        onError: (error) => {
+          // Revert on error
+          setCurrentVote(entry.myVote ?? entry.userVote ?? null);
+          setTally({ fulfilled: 0, not_fulfilled: 0, unsure: 0, ...(entry.tally ?? {}) });
+          toast.error(error?.message ?? "Your vote could not be recorded.");
+        },
+      }
     );
   };
 
@@ -88,22 +87,22 @@ export function VoteWidget({ entry, grievanceUrl }) {
         ) : !sameDistrict ? (
           <p className="text-sm text-muted-foreground">
             You can only vote on entries in your own district
-            {district ? ` (${district})` : ""}. This entry belongs to {entryDistrict ?? "another district"}.
+            {district ? ` (${typeof district === "object" ? district.name : titleCase(district)})` : ""}.
           </p>
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
               {CHOICES.map((choice) => {
-                const active = entry.myVote === choice;
+                const active = currentVote === choice;
                 return (
                   <button
                     key={choice}
                     type="button"
                     disabled={vote.isPending}
-                    onClick={() => start(choice)}
+                    onClick={() => handleVote(choice)}
                     className={
                       active
-                        ? "inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+                        ? "inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm"
                         : "inline-flex h-9 items-center rounded-md border border-border px-4 text-sm text-foreground transition-colors hover:bg-accent disabled:opacity-50"
                     }
                   >
@@ -113,7 +112,7 @@ export function VoteWidget({ entry, grievanceUrl }) {
               })}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Each vote needs a fresh code sent to your verified phone.
+              {vote.isPending ? "Recording your vote…" : "Active 15-minute voting session."}
             </p>
           </>
         )}
@@ -125,15 +124,6 @@ export function VoteWidget({ entry, grievanceUrl }) {
         </p>
         <GrievanceButton url={grievanceUrl} className="mt-3" />
       </div>
-
-      <VoteOtpDialog
-        open={Boolean(pendingChoice)}
-        onOpenChange={(next) => !next && setPendingChoice(null)}
-        entryId={entryId}
-        choice={pendingChoice}
-        submitting={vote.isPending}
-        onConfirm={confirm}
-      />
     </section>
   );
 }

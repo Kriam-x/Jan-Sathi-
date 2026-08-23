@@ -4,6 +4,8 @@ import { TOKEN_KEY } from "@/lib/api";
 import { getDeviceId } from "@/lib/deviceId";
 
 const USER_KEY = "ct_user";
+const EXPIRES_KEY = "ct_expires_at";
+const SESSION_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 export const AuthContext = createContext(null);
 
@@ -13,23 +15,51 @@ export function AuthProvider({ children }) {
   const [deviceId, setDeviceId] = useState("");
   const [ready, setReady] = useState(false);
 
-  // localStorage is browser-only: hydrate after mount to avoid SSR mismatches.
+  const signOut = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(USER_KEY);
+      window.localStorage.removeItem(EXPIRES_KEY);
+    }
+    setJwt(null);
+    setUser(null);
+  }, []);
+
+  // localStorage is browser-only: hydrate after mount and verify 15-min expiry
   useEffect(() => {
     try {
       const storedJwt = window.localStorage.getItem(TOKEN_KEY);
       const storedUser = window.localStorage.getItem(USER_KEY);
-      if (storedJwt) setJwt(storedJwt);
-      if (storedUser) setUser(JSON.parse(storedUser));
+      const storedExpires = window.localStorage.getItem(EXPIRES_KEY);
+
+      if (storedExpires && Date.now() > Number(storedExpires)) {
+        signOut();
+      } else {
+        if (storedJwt) setJwt(storedJwt);
+        if (storedUser) setUser(JSON.parse(storedUser));
+      }
     } catch {
       /* ignore corrupt storage */
     }
     setDeviceId(getDeviceId());
     setReady(true);
-  }, []);
+
+    // Periodic check every 15 seconds to automatically expire when the 15m window passes
+    const timer = setInterval(() => {
+      const expiresAt = window.localStorage.getItem(EXPIRES_KEY);
+      if (expiresAt && Date.now() > Number(expiresAt)) {
+        signOut();
+      }
+    }, 15000);
+
+    return () => clearInterval(timer);
+  }, [signOut]);
 
   const signIn = useCallback((nextJwt, nextUser) => {
+    const expiresAt = Date.now() + SESSION_DURATION_MS;
     window.localStorage.setItem(TOKEN_KEY, nextJwt);
     window.localStorage.setItem(USER_KEY, JSON.stringify(nextUser ?? null));
+    window.localStorage.setItem(EXPIRES_KEY, String(expiresAt));
     setJwt(nextJwt);
     setUser(nextUser ?? null);
   }, []);
@@ -40,13 +70,6 @@ export function AuthProvider({ children }) {
       window.localStorage.setItem(USER_KEY, JSON.stringify(next));
       return next;
     });
-  }, []);
-
-  const signOut = useCallback(() => {
-    window.localStorage.removeItem(TOKEN_KEY);
-    window.localStorage.removeItem(USER_KEY);
-    setJwt(null);
-    setUser(null);
   }, []);
 
   const value = useMemo(

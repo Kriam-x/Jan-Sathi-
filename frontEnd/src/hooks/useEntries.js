@@ -29,7 +29,11 @@ export function useEntries({ district, category, sort } = {}) {
 export function useEntry(id) {
   return useQuery({
     queryKey: ["entry", id],
-    queryFn: () => apiRequest(`/entries/${id}`, { auth: false }),
+    queryFn: async () => {
+      const res = await apiRequest(`/entries/${id}`, { auth: false });
+      const entryObj = res?.entry ?? res?.data?.entry ?? res?.data ?? res;
+      return entryObj;
+    },
     enabled: Boolean(id),
     retry: 1,
   });

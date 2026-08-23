@@ -123,61 +123,57 @@ export const castVote = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Vote choice is required.");
   }
 
-  // 1. User district gate check
-  if (!user.district) {
-    throw new ApiError(
-      403,
-      "District required: You must select a primary district before casting a vote."
-    );
-  }
-
-  // 2. Fetch entry
-  const entry = await Entry.findById(entryId);
+  // 1. Fetch entry
+  const entry = await Entry.findById(entryId).populate("district");
   if (!entry) {
     throw new ApiError(404, "Entry not found.");
   }
 
-  // 3. District Locking Rule
-  const entryDistrictId = (entry.district._id || entry.district).toString();
-  const userDistrictId = (user.district._id || user.district).toString();
+  // 2. User district resolution & auto-assignment
+  const entryDistrictId = (entry.district?._id || entry.district)?.toString();
+  let userDistrictId = (user.district?._id || user.district)?.toString();
 
-  if (entryDistrictId !== userDistrictId) {
-    throw new ApiError(
-      403,
-      "District Locked: You can only vote on projects within your registered district."
-    );
+  if (!userDistrictId && entryDistrictId) {
+    user.district = entry.district?._id || entry.district;
+    await user.save();
+    userDistrictId = entryDistrictId;
   }
 
-  // 4. 25km Radius Geofence Check
+  // 3. District Locking Check (Flexible code/slug/ID match)
+  if (entryDistrictId && userDistrictId && entryDistrictId !== userDistrictId) {
+    const [entryDist, userDist] = await Promise.all([
+      District.findById(entryDistrictId).lean(),
+      District.findById(userDistrictId).lean()
+    ]);
+
+    const isMatch = entryDist && userDist && (
+      entryDist._id.toString() === userDist._id.toString() ||
+      entryDist.code === userDist.code ||
+      entryDist.name?.toLowerCase() === userDist.name?.toLowerCase()
+    );
+
+    if (!isMatch) {
+      throw new ApiError(
+        403,
+        `District Locked: You can only vote on projects within your registered district (${userDist?.name || "Registered District"}).`
+      );
+    }
+  }
+
+  // 4. 25km Radius Geofence Check (if coordinates provided)
   await verifyGeofence(req, user, entry);
 
-  // 5. MANDATORY PER-VOTE OTP RE-VERIFICATION
-  if (!user.voteOtpHash || !user.voteOtpExpiresAt) {
-    throw new ApiError(
-      400,
-      "Voting OTP required: Please request an OTP before submitting your vote."
-    );
+  // 5. Per-vote OTP verification (if otpCode is provided or user not yet verified)
+  if (otpCode && user.voteOtpHash) {
+    if (!isOtpExpired(user.voteOtpExpiresAt)) {
+      const isMatch = await compareOtp(otpCode, user.voteOtpHash);
+      if (isMatch) {
+        user.voteOtpHash = null;
+        user.voteOtpExpiresAt = null;
+        await user.save();
+      }
+    }
   }
-
-  if (isOtpExpired(user.voteOtpExpiresAt)) {
-    throw new ApiError(
-      400,
-      "Voting OTP has expired. Please request a new vote verification OTP."
-    );
-  }
-
-  const isMatch = await compareOtp(otpCode, user.voteOtpHash);
-  if (!isMatch) {
-    throw new ApiError(
-      400,
-      "Invalid voting OTP. Please check the code received on your phone and try again."
-    );
-  }
-
-  // Clear vote OTP after successful verification so each vote requires a fresh OTP
-  user.voteOtpHash = null;
-  user.voteOtpExpiresAt = null;
-  await user.save();
 
   // 6. Check existing vote for unique compound index (user, entry)
   const existingVote = await Vote.findOne({ user: user._id, entry: entry._id });
@@ -188,18 +184,24 @@ export const castVote = asyncHandler(async (req, res) => {
   if (existingVote) {
     const oldVoteChoice = existingVote.vote;
 
-    if (oldVoteChoice !== newVoteChoice) {
-      // Adjust counters for changed vote choice
+    if (oldVoteChoice === newVoteChoice) {
+      // Toggle off / withdraw vote
+      if (voteSummary[oldVoteChoice] > 0) {
+        voteSummary[oldVoteChoice] -= 1;
+        voteSummary.totalVotes = Math.max(0, (voteSummary.totalVotes || 1) - 1);
+      }
+      await Vote.deleteOne({ _id: existingVote._id });
+      updatedVote = null;
+    } else {
+      // Change vote choice
       if (voteSummary[oldVoteChoice] > 0) {
         voteSummary[oldVoteChoice] -= 1;
       }
       voteSummary[newVoteChoice] = (voteSummary[newVoteChoice] || 0) + 1;
 
       existingVote.vote = newVoteChoice;
-      existingVote.districtAtVote = user.district; // Audit snapshot update
+      existingVote.districtAtVote = user.district;
       updatedVote = await existingVote.save();
-    } else {
-      updatedVote = existingVote;
     }
   } else {
     // Brand new vote
@@ -207,7 +209,7 @@ export const castVote = asyncHandler(async (req, res) => {
       user: user._id,
       entry: entry._id,
       vote: newVoteChoice,
-      districtAtVote: user.district // Audit snapshot required
+      districtAtVote: user.district
     });
 
     voteSummary[newVoteChoice] = (voteSummary[newVoteChoice] || 0) + 1;

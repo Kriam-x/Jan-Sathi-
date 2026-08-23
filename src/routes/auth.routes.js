@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   requestOtp,
   verifyOtp,
+  firebaseLogin,
   logout,
   selectDistrict,
   getMe
@@ -18,7 +19,8 @@ import { validateDeviceBinding } from "../middlewares/deviceBinding.middleware.j
 const router = Router();
 
 router.post("/request-otp", requestOtpValidator, validate, requestOtp);
-router.post("/verify-otp", verifyOtpValidator, validateDeviceBinding, validate, verifyOtp);
+router.post("/verify-otp", verifyOtpValidator, validate, verifyOtp);
+router.post("/firebase-login", firebaseLogin);
 router.post("/logout", verifyJWT, logout);
 router.post("/select-district", verifyJWT, selectDistrictValidator, validate, selectDistrict);
 router.post("/me/district", verifyJWT, selectDistrict);

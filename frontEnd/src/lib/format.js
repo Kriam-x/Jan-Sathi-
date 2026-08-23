@@ -35,3 +35,26 @@ export function titleCase(value) {
     .replace(/[-_]/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
+
+export function isSameDistrict(userDistrict, entry) {
+  if (!userDistrict || !entry) return false;
+
+  const normalize = (v) => {
+    if (!v) return [];
+    if (typeof v === "object") {
+      return [v._id, v.id, v.slug, v.code, v.name]
+        .filter(Boolean)
+        .map((s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, ""));
+    }
+    return [String(v).toLowerCase().replace(/[^a-z0-9]/g, "")];
+  };
+
+  const userKeys = normalize(userDistrict);
+  const entryKeys = [
+    ...normalize(entry.district),
+    ...normalize(entry.districtSlug),
+    ...normalize(entry.districtName),
+  ];
+
+  return userKeys.some((k) => k && entryKeys.includes(k));
+}

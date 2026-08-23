@@ -274,7 +274,14 @@ export const getEntries = asyncHandler(async (req, res) => {
 export const getEntryById = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const entry = await Entry.findById(id).populate("district", "name state code").lean();
+  let query = {};
+  if (mongoose.isValidObjectId(id)) {
+    query = { _id: id };
+  } else {
+    query = { $or: [{ tenderId: id }, { _id: null }] };
+  }
+
+  const entry = await Entry.findOne(query).populate("district", "name state code").lean();
   if (!entry) {
     throw new ApiError(404, "Entry not found.");
   }
@@ -284,20 +291,27 @@ export const getEntryById = asyncHandler(async (req, res) => {
   let lockReason = null;
 
   if (req.user) {
-    const existingVote = await Vote.findOne({ user: req.user._id, entry: id });
+    const existingVote = await Vote.findOne({ user: req.user._id, entry: entry._id });
     if (existingVote) {
       userVote = existingVote.vote;
     }
 
-    if (!req.user.district) {
-      canVote = false;
-      lockReason = "You must select a primary district before voting.";
-    } else {
+    if (req.user.district && entry.district) {
       const userDistId = (req.user.district._id || req.user.district).toString();
       const entryDistId = (entry.district._id || entry.district).toString();
+      
       if (userDistId !== entryDistId) {
-        canVote = false;
-        lockReason = "District Locked: You can only vote on projects within your registered district.";
+        const userDist = await District.findById(userDistId).lean();
+        const entryDist = entry.district._id ? entry.district : await District.findById(entryDistId).lean();
+        const isMatch = userDist && entryDist && (
+          userDist._id.toString() === entryDist._id.toString() ||
+          userDist.code === entryDist.code ||
+          userDist.name?.toLowerCase() === entryDist.name?.toLowerCase()
+        );
+        if (!isMatch) {
+          canVote = false;
+          lockReason = `District Locked: You can only vote on projects within your registered district (${userDist?.name || "Registered District"}).`;
+        }
       }
     }
   } else {
@@ -305,19 +319,22 @@ export const getEntryById = asyncHandler(async (req, res) => {
     lockReason = "Authentication required to cast a vote.";
   }
 
-  const distName = entry.district?.name || "Central Delhi";
-  const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-central";
+  const distName = entry.district?.name || "New Delhi";
+  const distSlug = entry.district?.code ? entry.district.code.toLowerCase() : "dl-new-delhi";
 
   const mappedEntry = {
     ...entry,
     id: entry._id.toString(),
     summary: entry.description,
+    detail: entry.description,
     districtName: distName,
     districtSlug: distSlug,
     district: distName,
     promisedAt: entry.datePublished || entry.createdAt,
     hasVoted: !!userVote,
     userVote,
+    canVote,
+    lockReason,
     tally: entry.voteSummary || { fulfilled: 0, not_fulfilled: 0, unsure: 0 }
   };
 
@@ -325,6 +342,7 @@ export const getEntryById = asyncHandler(async (req, res) => {
     new ApiResponse(
       200,
       {
+        ...mappedEntry,
         entry: mappedEntry,
         userVote,
         hasVoted: !!userVote,

@@ -3,13 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About & disclaimer — Civic Tracker" },
+      { title: "About & disclaimer — Jan-Sakshi" },
       {
         name: "description",
         content:
-          "How Civic Tracker collects entries, how voting works, and why the results are crowd sentiment rather than a legal finding.",
+          "How Jan-Sakshi collects entries, how voting works, and why the results are crowd sentiment rather than a legal finding.",
       },
-      { property: "og:title", content: "About & disclaimer — Civic Tracker" },
+      { property: "og:title", content: "About & disclaimer — Jan-Sakshi" },
       {
         property: "og:description",
         content: "How entries are collected, how voting works, and what the results mean.",
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/about")({
 const sections = [
   {
     heading: "What this is",
-    body: "Civic Tracker collects publicly reported commitments — budgets, projects, deadlines, pledges — and organises them by district so residents can say whether they were actually delivered.",
+    body: "Jan-Sakshi collects publicly reported commitments — budgets, projects, deadlines, pledges — and organises them by district so residents can say whether they were actually delivered.",
   },
   {
     heading: "Where entries come from",
@@ -46,7 +46,7 @@ const sections = [
 function About() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="font-display text-3xl tracking-tight text-foreground">About Civic Tracker</h1>
+      <h1 className="font-display text-3xl tracking-tight text-foreground">About Jan-Sakshi</h1>
       <div className="mt-8 space-y-8">
         {sections.map((section) => (
           <section key={section.heading}>

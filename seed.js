@@ -11,12 +11,12 @@ const seedDistricts = async () => {
 
   const sampleDistricts = [
     {
-      name: "Mumbai City",
-      state: "Maharashtra",
-      code: "MH-MUMBAI-CITY",
+      name: "New Delhi",
+      state: "Delhi",
+      code: "DL-NEW-DELHI",
       geometry: {
         type: "Polygon",
-        coordinates: [[[72.8, 18.9], [72.85, 18.9], [72.85, 18.95], [72.8, 18.95], [72.8, 18.9]]]
+        coordinates: [[[77.18, 28.58], [77.24, 28.58], [77.24, 28.64], [77.18, 28.64], [77.18, 28.58]]]
       }
     },
     {

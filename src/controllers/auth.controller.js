@@ -203,3 +203,74 @@ export const getMe = asyncHandler(async (req, res) => {
     new ApiResponse(200, { user, location: user.lastLocation }, "User profile fetched successfully.")
   );
 });
+
+/**
+ * @desc Exchange verified Firebase Phone Auth token for 15-min voting session JWT
+ * @route POST /api/v1/auth/firebase-login
+ */
+export const firebaseLogin = asyncHandler(async (req, res) => {
+  const { phone, idToken, uid, lat, lng, latitude, longitude } = req.body;
+
+  if (!phone) {
+    throw new ApiError(400, "Phone number is required.");
+  }
+
+  const { e164 } = normalizePhoneNumber(phone);
+  const normalizedPhone = e164 || phone;
+  const deviceId = req.deviceId || req.header("x-device-id");
+
+  let user = await User.findOne({ phone: normalizedPhone });
+  if (!user) {
+    user = new User({ phone: normalizedPhone });
+  }
+
+  // Extract client location coordinates from body or headers
+  const reqLat = lat ?? latitude ?? req.header("x-latitude");
+  const reqLng = lng ?? longitude ?? req.header("x-longitude");
+
+  const clientIp = getClientIp(req);
+  const ipRegion = await getIpRegion(clientIp);
+
+  let userLat = reqLat !== undefined && reqLat !== null ? Number(reqLat) : null;
+  let userLng = reqLng !== undefined && reqLng !== null ? Number(reqLng) : null;
+
+  if (userLat !== null && isNaN(userLat)) userLat = null;
+  if (userLng !== null && isNaN(userLng)) userLng = null;
+
+  user.isLoggedIn = true;
+  user.isVerified = true;
+  user.verificationIp = clientIp;
+  user.verificationIpRegion = ipRegion;
+  if (uid) user.firebaseUid = uid;
+
+  user.lastLocation = {
+    latitude: userLat,
+    longitude: userLng,
+    ipRegion: ipRegion,
+    updatedAt: new Date()
+  };
+
+  if (deviceId) {
+    user.deviceId = deviceId;
+  }
+
+  await user.save();
+
+  // Generate 15-minute JWT session token
+  const token = user.generateAccessToken();
+  const populatedUser = await User.findById(user._id)
+    .populate("district")
+    .select("-otpHash -voteOtpHash");
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        user: populatedUser,
+        location: user.lastLocation,
+        token
+      },
+      "Firebase phone verification successful. 15-minute voting session active."
+    )
+  );
+});

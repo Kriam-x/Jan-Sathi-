@@ -12,13 +12,13 @@ import { useEntries } from "@/hooks/useEntries";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Civic Tracker — Track local promises, district by district" },
+      { title: "Jan-Sakshi — Track local promises, district by district" },
       {
         name: "description",
         content:
           "Explore public commitments in your district and record whether they were fulfilled. Crowd sentiment, locked to your district.",
       },
-      { property: "og:title", content: "Civic Tracker — Track local promises" },
+      { property: "og:title", content: "Jan-Sakshi — Track local promises" },
       {
         property: "og:description",
         content:
@@ -65,10 +65,11 @@ function Home() {
             Community record
           </span>
           <h1 className="mt-6 font-display text-4xl leading-tight tracking-tight text-foreground sm:text-6xl">
-            What was promised. What actually happened.
+            What was promised. <br /> 
+            What actually happened.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Civic Tracker collects public commitments made in your district and lets neighbours mark
+            Jan-Sakshi collects public commitments made in your district and lets neighbours mark
             each one fulfilled, unfulfilled, or unclear.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
@@ -175,7 +176,7 @@ function Home() {
           ))}
         </div>
         <p className="mt-10 rounded-md border border-border bg-surface px-4 py-3 text-xs text-muted-foreground">
-          Civic Tracker records crowd sentiment. It is not a legal finding about any person or
+          Jan Sakshi records crowd sentiment. It is not a legal finding about any person or
           institution.
         </p>
       </section>

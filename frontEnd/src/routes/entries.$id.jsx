@@ -32,14 +32,14 @@ export const Route = createFileRoute("/entries/$id")({
 
 function EntryDetail() {
   const { id } = Route.useParams();
-  const { data: entry, isPending, error } = useEntry(id);
-  const slugForGrievance = entry?.district?.slug ?? entry?.district ?? entry?.districtSlug;
+  const { data: rawEntry, isPending, error } = useEntry(id);
+  const entry = rawEntry?.entry ?? rawEntry;
+  const slugForGrievance = entry?.districtSlug ?? entry?.district?.slug ?? entry?.district;
   const district = useDistrict(slugForGrievance ? String(slugForGrievance) : undefined);
   const socialWorkers = useSocialWorkers({
     district: slugForGrievance ? String(slugForGrievance) : undefined,
     field: entry?.category,
   });
-
 
   if (error) {
     return (
@@ -56,19 +56,19 @@ function EntryDetail() {
     );
   }
 
-  const districtSlug = entry.district?.slug ?? entry.district ?? entry.districtSlug;
+  const districtSlug = entry.districtSlug ?? entry.district?.slug ?? (typeof entry.district === "string" ? entry.district.toLowerCase() : "dl-new-delhi");
   const deadline = entry.dueAt ?? entry.deadline;
-  const detail = entry.detail ?? entry.details;
+  const summary = entry.summary ?? entry.description;
+  const detail = entry.detail ?? entry.details ?? (summary !== entry.description ? entry.description : null);
 
   const facts = [
     ["Category", entry.category ? titleCase(entry.category) : null],
-    ["Promised on", entry.promisedAt ? formatDate(entry.promisedAt) : null],
+    ["Promised on", (entry.promisedAt || entry.datePublished || entry.createdAt) ? formatDate(entry.promisedAt || entry.datePublished || entry.createdAt) : null],
     ["Deadline", deadline ? formatDate(deadline) : null],
     ["Budget", entry.budget !== undefined && entry.budget !== null ? formatCurrency(entry.budget, entry.currency) : null],
-    ["Responsible", entry.responsible ?? entry.actor ?? null],
+    ["Responsible", entry.responsible ?? entry.actor ?? entry.department ?? null],
     ["Status", entry.status ? titleCase(entry.status) : null],
   ].filter(([, value]) => value);
-
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
@@ -85,12 +85,12 @@ function EntryDetail() {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article>
           <h1 className="font-display text-3xl leading-tight tracking-tight text-foreground">
-            {entry.title ?? "Untitled entry"}
+            {entry.title ?? "Civic Public Commitment"}
           </h1>
-          {entry.summary && (
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">{entry.summary}</p>
+          {summary && (
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">{summary}</p>
           )}
-          {detail && (
+          {detail && detail !== summary && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
               {detail}
             </p>

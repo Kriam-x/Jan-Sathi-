@@ -5,6 +5,7 @@ import { ErrorBanner } from "@/components/common/ErrorBanner";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/api";
 import { getDeviceId } from "@/lib/deviceId";
+import { getConfirmationResult } from "@/lib/firebase";
 
 export const Route = createFileRoute("/auth/verify")({
   validateSearch: (search) => ({
@@ -58,18 +59,41 @@ function OtpVerify() {
     setError(null);
     setPending(true);
     try {
-      const body = {
-        phone,
-        code,
-        otp: code,
-        ...(coords ? { lat: coords.lat, lng: coords.lng, latitude: coords.lat, longitude: coords.lng } : {}),
-      };
+      const confirmation = getConfirmationResult();
+      let result;
 
-      const result = await apiRequest("/auth/verify-otp", {
-        method: "POST",
-        body,
-        auth: false,
-      });
+      if (confirmation && typeof confirmation.confirm === "function") {
+        // 1. Confirm code with Firebase Auth
+        const userCredential = await confirmation.confirm(code);
+        const firebaseUser = userCredential.user;
+        const idToken = await firebaseUser.getIdToken();
+
+        // 2. Exchange Firebase token for backend 15-minute session JWT
+        result = await apiRequest("/auth/firebase-login", {
+          method: "POST",
+          body: {
+            idToken,
+            phone: firebaseUser.phoneNumber || phone,
+            uid: firebaseUser.uid,
+            ...(coords ? { lat: coords.lat, lng: coords.lng, latitude: coords.lat, longitude: coords.lng } : {}),
+          },
+          auth: false,
+        });
+      } else {
+        // 3. Fallback to standard backend OTP verification
+        const body = {
+          phone,
+          code,
+          otp: code,
+          ...(coords ? { lat: coords.lat, lng: coords.lng, latitude: coords.lat, longitude: coords.lng } : {}),
+        };
+
+        result = await apiRequest("/auth/verify-otp", {
+          method: "POST",
+          body,
+          auth: false,
+        });
+      }
 
       const token = result?.token ?? result?.data?.token ?? result?.jwt ?? result?.accessToken;
       const user = result?.user ?? result?.data?.user ?? null;
@@ -79,7 +103,7 @@ function OtpVerify() {
 
       const district = user?.district;
       if (!district) navigate({ to: "/onboarding/district" });
-      else navigate({ to: redirect ?? "/profile" });
+      else navigate({ to: redirect ?? "/" });
     } catch (err) {
       setError(err);
     } finally {

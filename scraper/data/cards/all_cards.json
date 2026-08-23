@@ -68,7 +68,7 @@
         "weekend_specialist_clinics": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.649Z",
+    "createdAt": "2026-08-23T02:54:34.907Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2ddedb2a934475aafdaf"
   },
@@ -141,7 +141,7 @@
         "expand_solar_lights": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.647Z",
+    "createdAt": "2026-08-23T02:54:34.906Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2ddfdb2a934475aafdb0"
   },
@@ -214,7 +214,7 @@
         "focus_industrial": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.645Z",
+    "createdAt": "2026-08-23T02:54:34.905Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2ddfdb2a934475aafdb1"
   },
@@ -287,7 +287,7 @@
         "expand_last_mile": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.643Z",
+    "createdAt": "2026-08-23T02:54:34.904Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2de0db2a934475aafdb2"
   },
@@ -359,7 +359,7 @@
         "increase_bins": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.642Z",
+    "createdAt": "2026-08-23T02:54:34.903Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2de0db2a934475aafdb3"
   },
@@ -431,7 +431,7 @@
         "request_tanker_gps": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.640Z",
+    "createdAt": "2026-08-23T02:54:34.900Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2de0db2a934475aafdb4"
   },
@@ -503,7 +503,7 @@
         "need_monitoring": 0
       }
     },
-    "createdAt": "2026-08-22T23:30:49.638Z",
+    "createdAt": "2026-08-23T02:54:34.898Z",
     "status": "published_for_voting",
     "mongoEntryId": "6a8a2de0db2a934475aafdb5"
   },
